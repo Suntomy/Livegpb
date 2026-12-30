@@ -90,12 +90,12 @@ function seedState() {
   });
 
   const txns = [
-    mkTxn({ type: 'CREDIT', dir: 'in', amount: 850000, party: 'ZENITH BANK / ADEBAYO HOLDINGS', channel: 'NIP', status: 'SUCCESS', acct: '3855158987', note: 'Contract settlement', ago: 1000 * 60 * 60 * 3 }),
-    mkTxn({ type: 'DEBIT', dir: 'out', amount: 45000, party: 'GTBANK / EMEKA NWOSU', channel: 'NIP', status: 'SUCCESS', acct: '3855158987', note: 'Supplier payment', ago: 1000 * 60 * 60 * 26 }),
-    mkTxn({ type: 'CARD', dir: 'out', amount: 12500, party: 'Jumia Nigeria', channel: 'CARD', status: 'SUCCESS', acct: '3855158987', note: 'Online purchase', ago: 1000 * 60 * 60 * 50 }),
-    mkTxn({ type: 'DEBIT', dir: 'out', amount: 220000, party: 'ACCESS BANK / NGOZI EZE', channel: 'NIP', status: 'SUCCESS', acct: '3855158987', note: 'Project milestone', ago: 1000 * 60 * 60 * 74 }),
-    mkTxn({ type: 'CREDIT', dir: 'in', amount: 1200000, party: 'UBA / PILGRIM CAPITAL LTD', channel: 'NIP', status: 'SUCCESS', acct: '3855158987', note: 'Investment return', ago: 1000 * 60 * 60 * 120 }),
-    mkTxn({ type: 'USSD', dir: 'out', amount: 5000, party: 'MTN Airtime', channel: 'USSD', status: 'SUCCESS', acct: '3855158987', note: 'Airtime top-up', ago: 1000 * 60 * 60 * 150 })
+    mkTxn({ type: 'CREDIT', dir: 'in', amount: 850000, party: 'ZENITH BANK / Adeshina Ganiyu', channel: 'NIP', status: 'SUCCESS', acct: '2373187424', note: 'Contract settlement', ago: 1000 * 60 * 60 * 3 }),
+    mkTxn({ type: 'DEBIT', dir: 'out', amount: 45000, party: 'GTBANK / Olawale Adeshina', channel: 'NIP', status: 'SUCCESS', acct: '0168025324', note: 'Supplier payment', ago: 1000 * 60 * 60 * 26 }),
+    mkTxn({ type: 'CARD', dir: 'out', amount: 12500, party: 'Adegan Global', channel: 'CARD', status: 'SUCCESS', acct: '6016830595', note: 'Online purchase', ago: 1000 * 60 * 60 * 50 }),
+    mkTxn({ type: 'DEBIT', dir: 'out', amount: 220000, party: 'ACCESS BANK / Olawale Adeshina', channel: 'NIP', status: 'SUCCESS', acct: '3855158987', note: 'Project milestone', ago: 1000 * 60 * 60 * 74 }),
+    mkTxn({ type: 'CREDIT', dir: 'in', amount: 1200000, party: 'UBA / Global Pilgrim Market', channel: 'NIP', status: 'SUCCESS', acct: '1000000001', note: 'Investment return', ago: 1000 * 60 * 60 * 120 }),
+    mkTxn({ type: 'USSD', dir: 'out', amount: 5000, party: 'MTN Airtime', channel: 'USSD', status: 'SUCCESS', acct: '1000000001', note: 'Airtime top-up', ago: 1000 * 60 * 60 * 150 })
   ];
 
   return {
@@ -105,8 +105,8 @@ function seedState() {
     trading: { balance: 5000, profit: 1284.55, running: true, startedAt: Date.now() - 1000 * 60 * 60 * 6 },
     mining: { balance: 342.18, hashrate: 0 },
     beneficiaries: [
-      { name: 'EMEKA NWOSU', bank: '058', account: '0123456789' },
-      { name: 'NGOZI EZE', bank: '044', account: '0987654321' }
+      { name: 'Olawale Abdul-ganiyu Adeshina', bank: '058', account: '1000000001' },
+      { name: 'Ganiyu Adeshina', bank: '044', account: '6016830595' }
     ],
     meta: { createdAt: new Date().toISOString() }
   };
