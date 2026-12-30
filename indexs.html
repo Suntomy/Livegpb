@@ -1,0 +1,2954 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Global Pilgrim Bank &mdash; Digital Banking Platform (Live)</title>
+  <meta name="description" content="Global Pilgrim Bank digital banking platform demonstration environment.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <script src="https://sites.super.myninja.ai/_assets/ninja-daytona-script.js"></script>
+  <script async src="https://pay.google.com/gp/p/js/pay.js" onload="if (typeof onGooglePayLoaded === 'function') onGooglePayLoaded();"></script>
+</head>
+<body>
+
+<!-- ============ LOGIN ============ -->
+<div id="loginView">
+  <div class="login-brand">
+    <div class="brandmark">
+      <div class="logo">GPB</div>
+      <div>
+        <h1>Global Pilgrim Bank</h1>
+        <span>Digital Banking Platform</span>
+      </div>
+    </div>
+
+    <div class="login-hero">
+      <h2>One account.<br>Every <em>rail</em>.<br>All currencies.</h2>
+      <p>Core banking, instant transfers, cards, USSD, multi-currency FX, digital wallets and crypto settlement &mdash; unified in a single ledger with full double-entry accounting and an immutable audit trail.</p>
+      <div class="hero-stats">
+        <div><b>12</b><span>Currencies</span></div>
+        <div><b>ISO 8583</b><span>ATM / POS</span></div>
+        <div><b>Double-Entry</b><span>Ledger</span></div>
+        <div><b>24/7</b><span>Monitoring</span></div>
+      </div>
+      <div class="live-banner">&#9888; Demonstration environment &mdash; simulated data, no real funds move.</div>
+    </div>
+
+    <div style="font-size: 11.5px; color: #5b6c8a;">&copy; 2026 Global Pilgrim Bank &middot; Demo build &middot; Not a licensed deposit-taking institution</div>
+  </div>
+
+  <div class="login-panel">
+    <div class="login-card">
+      <h3>Sign in</h3>
+      <p>Access your dashboard, wallets and transaction terminal.</p>
+
+      <div class="tabs" role="tablist">
+        <button type="button" class="active" data-mode="customer">Customer</button>
+        <button type="button" data-mode="admin">Administrator</button>
+      </div>
+
+      <form id="loginForm" autocomplete="off">
+        <div class="field" id="acctField">
+          <label for="loginAcct">Account Number</label>
+          <input
+            type="text"
+            id="loginAcct"
+            inputmode="numeric"
+            maxlength="10"
+            placeholder="10-digit account number"
+            value="3855158987"
+          >
+        </div>
+
+        <div class="field">
+          <label for="loginPw" id="pwLabel">Password</label>
+          <input
+            type="password"
+            id="loginPw"
+            placeholder="Enter password"
+            value="GPB2024"
+          >
+        </div>
+
+        <button class="btn btn-primary btn-block" type="submit" id="loginBtn">Sign in securely</button>
+        <div class="err" id="loginErr" role="alert" aria-live="polite"></div>
+      </form>
+
+      <div class="hint" id="loginHint">
+        Demo credentials &mdash; Customer: <code>3855158987</code> / <code>GPB2024</code><br>
+        Administrator: <code>admin</code> / <code>admin123</code>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Scoped Universal Payment Gateway Styles -->
+<style>
+#gp-gateway * {
+  box-sizing: border-box;
+}
+#gp-gateway {
+  font-family: 'Inter', Arial, sans-serif;
+  background: #051426;
+  color: #ffffff;
+}
+#gp-gateway .container {
+  max-width: 480px;
+  margin: 35px auto;
+  padding: 25px;
+}
+#gp-gateway .card {
+  background: #10243d;
+  padding: 25px;
+  border-radius: 18px;
+  border: 1px solid #294665;
+}
+#gp-gateway .logo {
+  text-align: center;
+  font-size: 25px;
+  font-weight: bold;
+  color: #e4c46b;
+}
+#gp-gateway .subtitle {
+  text-align: center;
+  color: #b6c7d9;
+  margin-bottom: 25px;
+}
+#gp-gateway label {
+  display: block;
+  margin: 16px 0 7px;
+}
+#gp-gateway input,
+#gp-gateway select {
+  width: 100%;
+  padding: 14px;
+  border-radius: 8px;
+  border: 1px solid #48617d;
+  background: #051426;
+  color: #ffffff;
+  font-size: 16px;
+}
+#gp-gateway button {
+  width: 100%;
+  padding: 14px;
+  border: 0;
+  border-radius: 9px;
+  margin-top: 15px;
+  background: #d6b65f;
+  color: #101b2a;
+  font-weight: bold;
+  font-size: 16px;
+  cursor: pointer;
+}
+#gp-gateway button:hover {
+  filter: brightness(1.06);
+}
+#gp-gateway #status {
+  margin-top: 20px;
+  padding: 13px;
+  background: #051426;
+  border-radius: 8px;
+  overflow-wrap: anywhere;
+}
+#gp-gateway #paymentMethods {
+  margin-top: 20px;
+}
+#gp-gateway .footer {
+  text-align: center;
+  font-size: 12px;
+  color: #9eb0c5;
+  margin-top: 20px;
+}
+</style>
+
+</head>
+
+<body>
+  <div class="container">
+    <div class="card">
+
+      <div class="logo">GLOBAL PILGRIM</div>
+      <div class="subtitle">Universal Payment Gateway</div>
+
+      <h3>Deposit Funds</h3>
+
+      <label for="accountNumber">Customer Account Number</label>
+      <input
+        id="accountNumber"
+        type="text"
+        inputmode="numeric"
+        pattern="[0-9]{10}"
+        maxlength="10"
+        autocomplete="off"
+        placeholder="Enter your 10-digit account number"
+      >
+
+      <label for="amount">Payment Amount</label>
+      <input
+        id="amount"
+        type="number"
+        inputmode="decimal"
+        min="1"
+        step="0.01"
+        placeholder="Enter amount"
+      >
+
+      <label for="currency">Select Account Currency</label>
+      <select id="currency" name="currency">
+        <option value="NGN">NGN - Nigerian Naira</option>
+        <option value="USD">USD - US Dollar</option>
+        <option value="GBP">GBP - Pound Sterling</option>
+        <option value="EUR">EUR - Euro</option>
+        <option value="GHS">GHS - Ghanaian Cedi</option>
+        <option value="KES">KES - Kenyan Shilling</option>
+        <option value="ZAR">ZAR - South African Rand</option>
+        <option value="XOF">XOF - West African CFA Franc</option>
+        <option value="XAF">XAF - Central African CFA Franc</option>
+        <option value="EGP">EGP - Egyptian Pound</option>
+        <option value="MAD">MAD - Moroccan Dirham</option>
+        <option value="UGX">UGX - Ugandan Shilling</option>
+        <option value="TZS">TZS - Tanzanian Shilling</option>
+        <option value="RWF">RWF - Rwandan Franc</option>
+        <option value="INR">INR - Indian Rupee</option>
+        <option value="CNY">CNY - Chinese Yuan</option>
+        <option value="JPY">JPY - Japanese Yen</option>
+        <option value="KRW">KRW - South Korean Won</option>
+        <option value="SGD">SGD - Singapore Dollar</option>
+        <option value="HKD">HKD - Hong Kong Dollar</option>
+        <option value="AUD">AUD - Australian Dollar</option>
+        <option value="NZD">NZD - New Zealand Dollar</option>
+        <option value="CAD">CAD - Canadian Dollar</option>
+        <option value="CHF">CHF - Swiss Franc</option>
+        <option value="SEK">SEK - Swedish Krona</option>
+        <option value="NOK">NOK - Norwegian Krone</option>
+        <option value="DKK">DKK - Danish Krone</option>
+        <option value="PLN">PLN - Polish Zloty</option>
+        <option value="TRY">TRY - Turkish Lira</option>
+        <option value="AED">AED - UAE Dirham</option>
+        <option value="SAR">SAR - Saudi Riyal</option>
+        <option value="QAR">QAR - Qatari Riyal</option>
+        <option value="KWD">KWD - Kuwaiti Dinar</option>
+        <option value="BHD">BHD - Bahraini Dinar</option>
+        <option value="OMR">OMR - Omani Rial</option>
+        <option value="ILS">ILS - Israeli New Shekel</option>
+        <option value="BRL">BRL - Brazilian Real</option>
+        <option value="MXN">MXN - Mexican Peso</option>
+        <option value="ARS">ARS - Argentine Peso</option>
+        <option value="CLP">CLP - Chilean Peso</option>
+        <option value="COP">COP - Colombian Peso</option>
+        <option value="PHP">PHP - Philippine Peso</option>
+        <option value="THB">THB - Thai Baht</option>
+        <option value="IDR">IDR - Indonesian Rupiah</option>
+        <option value="MYR">MYR - Malaysian Ringgit</option>
+        <option value="VND">VND - Vietnamese Dong</option>
+        <option value="PKR">PKR - Pakistani Rupee</option>
+        <option value="BDT">BDT - Bangladeshi Taka</option>
+        <option value="LKR">LKR - Sri Lankan Rupee</option>
+        <option value="NPR">NPR - Nepalese Rupee</option>
+        <option value="UAH">UAH - Ukrainian Hryvnia</option>
+        <option value="RUB">RUB - Russian Ruble</option>
+      </select>
+
+      <label for="description">Payment Description</label>
+      <input
+        id="description"
+        type="text"
+        maxlength="120"
+        value="Global Pilgrim Account Deposit"
+      >
+
+      <button type="button" id="startPayment" onclick="startPayment()">
+        Continue to Payment
+      </button>
+
+      <div id="paymentMethods"></div>
+
+      <div id="status" role="status" aria-live="polite">
+        Waiting for payment...
+      </div>
+
+    </div>
+
+    <div class="footer">
+      Global Pilgrim Bank | Global Pilgrim Market |
+      Global Pilgrim Trade<br>
+      Secure Payment Gateway
+    </div>
+  </div>
+
+  <script>
+    const GP = Object.freeze({
+      name: "Global Pilgrim Payment Gateway",
+      merchant: "Global Pilgrim",
+      environment: "TEST",
+
+      endpoints: {
+        create: "/api/gppg/payments/create",
+        googlePay: "/api/gppg/payments/googlepay",
+        status: "/api/gppg/payments/status/"
+      }
+    });
+
+    let paymentsClient = null;
+    let currentOrder = null;
+
+    function status(message) {
+      const el = document.getElementById("status");
+      if (el) el.textContent = message;
+    }
+
+    function getGooglePayClient() {
+      if (!window.google?.payments?.api) {
+        throw new Error("Google Pay SDK is not loaded yet.");
+      }
+      if (!paymentsClient) {
+        paymentsClient = new google.payments.api.PaymentsClient({
+          environment: GP.environment
+        });
+      }
+      return paymentsClient;
+    }
+
+    const baseRequest = {
+      apiVersion: 2,
+      apiVersionMinor: 0
+    };
+
+    // Replace these with values supplied by
+    // your actual Google Pay payment processor.
+    const tokenizationSpecification = {
+      type: "PAYMENT_GATEWAY",
+      parameters: {
+        gateway: "YOUR_APPROVED_GATEWAY_NAME",
+        gatewayMerchantId: "YOUR_REAL_GATEWAY_MERCHANT_ID"
+      }
+    };
+
+    const baseCardPaymentMethod = {
+      type: "CARD",
+      parameters: {
+        allowedAuthMethods: [
+          "PAN_ONLY",
+          "CRYPTOGRAM_3DS"
+        ],
+        allowedCardNetworks: [
+          "VISA",
+          "MASTERCARD"
+        ]
+      }
+    };
+
+
+const cardPaymentMethod = {
+  ...baseCardPaymentMethod,
+  tokenizationSpecification
+};
+
+function initializeGooglePay() {
+  if (!window.google?.payments?.api) return;
+
+  getGooglePayClient()
+    .isReadyToPay({
+      ...baseRequest,
+      allowedPaymentMethods: [
+        baseCardPaymentMethod
+      ]
+    })
+    .then(result => {
+      if (result.result) {
+        const button = getGooglePayClient()
+          .createButton({
+            onClick: payWithGoogle
+          });
+
+        document.getElementById(
+          "paymentMethods"
+        ).appendChild(button);
+      }
+    })
+    .catch(error => {
+      console.error(error);
+    });
+}
+
+window.onGooglePayLoaded = initializeGooglePay;
+
+// Create an order on the secure server first.
+async function startPayment() {
+  const accountNumber =
+    document.getElementById("accountNumber").value.trim();
+
+  const amount =
+    Number(document.getElementById("amount").value);
+
+  const currency =
+    document.getElementById("currency").value;
+
+  const description =
+    document.getElementById("description").value;
+
+  if (!accountNumber || !/^\d{10}$/.test(accountNumber)) {
+    status("Enter a valid 10-digit account number.");
+    return;
+  }
+
+  if (!Number.isFinite(amount) || amount <= 0) {
+    status("Enter a valid payment amount.");
+    return;
+  }
+
+  status("Creating secure payment order...");
+
+  try {
+    const response = await fetch(GP.endpoints.create, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({
+        accountNumber,
+        amount,
+        currency,
+        description,
+        product: "GLOBAL_PILGRIM"
+      })
+    });
+
+    const order = await response.json();
+
+    if (!response.ok || !order.success) {
+      throw new Error(order.error || "Order creation failed.");
+    }
+
+    currentOrder = order;
+
+    status(
+      "Payment reference: " + order.reference +
+      ". Select your payment method."
+    );
+
+  } catch (error) {
+    status(error.message);
+  }
+}
+
+async function payWithGoogle() {
+  if (!currentOrder) {
+    status("Create a payment order first.");
+    return;
+  }
+
+  try {
+    const request = {
+      ...baseRequest,
+      allowedPaymentMethods: [
+        cardPaymentMethod
+      ],
+      transactionInfo: {
+        totalPriceStatus: "FINAL",
+        totalPrice: Number(currentOrder.amount).toFixed(2),
+        currencyCode: currentOrder.currency,
+        countryCode: currentOrder.countryCode
+      },
+      merchantInfo: {
+        merchantName: "Global Pilgrim"
+      }
+    };
+
+    status("Opening Google Pay...");
+
+    const paymentData =
+      await getGooglePayClient().loadPaymentData(request);
+
+    const token =
+      paymentData.paymentMethodData
+        .tokenizationData.token;
+
+    status("Submitting payment securely...");
+
+    const response = await fetch(
+      GP.endpoints.googlePay,
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+          reference: currentOrder.reference,
+          token
+        })
+      }
+    );
+
+    const result = await response.json();
+
+    if (!response.ok || !result.success) {
+      throw new Error(
+        result.error || "Payment processing failed."
+      );
+    }
+
+    status(
+      "Payment submitted. Waiting for settlement verification. " +
+      "Reference: " + currentOrder.reference
+    );
+
+    await checkPaymentStatus(currentOrder.reference);
+
+  } catch (error) {
+    status(
+      "Payment not completed: " + error.message
+    );
+  }
+}
+
+async function checkPaymentStatus(reference) {
+  try {
+    const response = await fetch(
+      GP.endpoints.status +
+      encodeURIComponent(reference)
+    );
+
+    const result = await response.json();
+
+    if (result.status === "PAID") {
+      status(
+        "Payment verified successfully. Reference: " +
+        reference
+      );
+    } else {
+      status(
+        "Payment is " +
+        result.status +
+        ". Your account will only be credited after verification."
+      );
+    }
+  } catch (error) {
+    status(
+      "Unable to check payment status. Keep your reference: " +
+      reference
+    );
+  }
+}
+</script>
+
+</bo
+     
+<!-- ============ APP ============ -->
+<div id="appView">
+  <aside class="sidebar" id="sidebar">
+    <div class="side-brand">
+      <div class="logo">GPB</div>
+      <div><b>Global Pilgrim</b><span>Bank</span></div>
+    </div>
+
+    <div class="nav-label">Banking</div>
+    <button class="nav-item active" data-page="overview"><span class="ic">◈</span> Overview</button>
+    <button class="nav-item" data-page="transfer"><span class="ic">⇄</span> Transfer</button>
+    <button class="nav-item" data-page="transactions"><span class="ic">≡</span> Transactions</button>
+    <button class="nav-item" data-page="wallets"><span class="ic">◎</span> Wallets &amp; Crypto</button>
+    <button class="nav-item" data-page="exchange"><span class="ic">₦</span> Currency Exchange</button>
+
+    <div class="nav-label">Channels</div>
+    <button class="nav-item" data-page="cards"><span class="ic">▭</span> Cards &amp; ATM</button>
+    <button class="nav-item" data-page="ussd"><span class="ic">#</span> USSD &amp; Alerts</button>
+
+    <div class="nav-label">Markets</div>
+    <button class="nav-item" data-page="trading"><span class="ic">▲</span> Trading Terminal</button>
+    <button class="nav-item" data-page="mining"><span class="ic">⛏</span> Mining Terminal</button>
+
+    <div class="nav-label">Account</div>
+    <button class="nav-item" data-page="statements"><span class="ic">▤</span> Statements</button>
+    <button class="nav-item" data-page="settings"><span class="ic">⚙</span> Security</button>
+
+    <div class="nav-label admin-only">Back Office</div>
+    <button class="nav-item admin-only" data-page="admin"><span class="ic">★</span> Admin Dashboard</button>
+    <button class="nav-item admin-only" data-page="ledger"><span class="ic">⚖</span> General Ledger</button>
+    <button class="nav-item admin-only" data-page="audit"><span class="ic">⧉</span> Audit Trail</button>
+
+    <div class="side-foot">
+      <button class="nav-item" id="logoutBtn"><span class="ic">⏻</span> Sign out</button>
+    </div>
+  </aside>
+
+  <div class="main">
+    <div class="topbar">
+      <button class="btn btn-sm no-print" id="menuBtn" style="display:none">☰</button>
+      <div>
+        <h2 id="pageTitle">Overview</h2>
+        <div class="sub" id="pageSub">Your banking at a glance</div>
+      </div>
+      <div class="topbar-right">
+        <span class="pill live" id="netPill">LIVE FEED</span>
+        <span class="pill" id="clockPill">--:--:--</span>
+        <div class="avatar" id="avatar">OA</div>
+      </div>
+    </div>
+
+    <div class="content">
+
+      <!-- OVERVIEW -->
+      <section class="page active" id="page-overview">
+        <div class="grid g2" style="margin-bottom:16px">
+          <div class="card balance-card">
+            <div class="bal-label">Available Balance</div>
+            <div class="bal-amount" id="ovBalance">₦0.00</div>
+            <div class="bal-sub" id="ovAcctName">—</div>
+            <div class="acct-line">
+              <div><span>Account Number</span><b class="mono" id="ovAcctNo">—</b></div>
+              <div><span>Bank</span><b>Global Pilgrim Bank</b></div>
+              <div><span>Type</span><b id="ovAcctType">—</b></div>
+              <div><span>Status</span><b id="ovStatus">—</b></div>
+            </div>
+          </div>
+          <div class="grid" style="grid-template-columns:1fr 1fr;gap:16px">
+            <div class="card stat"><h4>Money In (30d)</h4><b class="up" id="ovIn">₦0</b><small>Credits received</small></div>
+            <div class="card stat"><h4>Money Out (30d)</h4><b class="down" id="ovOut">₦0</b><small>Debits sent</small></div>
+            <div class="card stat"><h4>Transactions</h4><b id="ovCount">0</b><small>All-time records</small></div>
+            <div class="card stat"><h4>Daily Limit Left</h4><b id="ovLimit">₦0</b><small>Resets 00:00 WAT</small></div>
+          </div>
+        </div>
+        
+    <div>
+  <script async src="https://google.com" onload="onGooglePayLoaded()"></script>
+
+  <h3>Add Funds</h3>
+  <input type="number" id="depositAmount" placeholder="Enter amount (e.g., 50.00)" min="1" step="0.01" required />
+  <div id="gpay-container"></div>
+
+  <script>
+    const baseRequest = {
+      apiVersion: 2,
+      apiVersionMinor: 0
+    };
+
+    // Configure your payment processor (e.g., stripe, paystack, adyen)
+    const tokenizationSpecification = {
+      type: 'PAYMENT_GATEWAY',
+      parameters: {
+       'gateway: 'GLOBAL_PILGRIM',
+ gatewayMerchantId: '1000000001',
+  gatewayName: 'GLOBAL PILGRIM PAYMENT GATEWAY',
+  divisions: [
+    'GLOBAL PILGRIM BANK',
+    'GLOBAL PILGRIM MARKET',
+    'GLOBAL PILGRIM TRADE',
+    'PILGRIM COIN'
+  ]
+};
+      }
+    };
+
+    const allowedCardNetworks = ['MASTERCARD', 'VISA'];
+    const allowedCardAuthMethods = ['PAN_ONLY', 'CRYPTOGRAM_3DS'];
+
+    const baseCardPaymentMethod = {
+      type: 'CARD',
+      parameters: {
+        allowedAuthMethods: allowedCardAuthMethods,
+        allowedCardNetworks: allowedCardNetworks
+      }
+    };
+
+    const cardPaymentMethod = Object.assign(
+      { tokenizationSpecification: tokenizationSpecification },
+      baseCardPaymentMethod
+    );
+
+    let paymentsClient = null;
+
+    function getGooglePaymentsClient() {
+      if (paymentsClient === null) {
+        // Change environment to 'PRODUCTION' when going live
+        paymentsClient = new google.payments.api.PaymentsClient({ environment: 'TEST' });
+      }
+      return paymentsClient;
+    }
+
+    function onGooglePayLoaded() {
+      const client = getGooglePaymentsClient();
+      client.isReadyToPay(Object.assign({}, baseRequest, {
+        allowedPaymentMethods: [baseCardPaymentMethod]
+      }))
+      .then(function(response) {
+        if (response.result) {
+          addGooglePayButton();
+        }
+      })
+      .catch(function(err) {
+        console.error('isReadyToPay error:', err);
+      });
+    }
+
+    function addGooglePayButton() {
+      const client = getGooglePaymentsClient();
+      const button = client.createButton({
+        onClick: onGooglePaymentButtonClicked
+      });
+      document.getElementById('gpay-container').appendChild(button);
+    }
+
+    function onGooglePaymentButtonClicked() {
+      const amount = document.getElementById('depositAmount').value;
+      if (!amount || amount <= 0) {
+        alert('Please enter a valid amount.');
+        return;
+      }
+
+      const paymentDataRequest = Object.assign({}, baseRequest, {
+        allowedPaymentMethods: [cardPaymentMethod],
+        transactionInfo: {
+          totalPriceStatus: 'FINAL',
+          totalPrice: parseFloat(amount).toFixed(2),
+          currencyCode: 'USD', // Or 'NGN' depending on your gateway support
+          countryCode: 'US'
+        },
+        merchantInfo: {
+          merchantName: 'Your Business Name'
+        }
+      });
+
+      const client = getGooglePaymentsClient();
+      client.loadPaymentData(paymentDataRequest)
+        .then(function(paymentData) {
+          // Send the encrypted token to your backend server
+          processPaymentOnBackend(paymentData, amount);
+        })
+        .catch(function(err) {
+          console.error('Payment failed or canceled:', err);
+        });
+    }
+
+    function processPaymentOnBackend(paymentData, amount) {
+      const paymentToken = paymentData.paymentMethodData.tokenizationData.token;
+
+      fetch('/api/deposit', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          token: paymentToken,
+          amount: amount
+        })
+      })
+      .then(res => res.json())
+      .then(data => {
+        if (data.success) {
+          alert('Deposit successful! Transaction ID: ' + data.transactionId);
+        } else {
+          alert('Payment failed: ' + data.error);
+        }
+      })
+      .catch(err => console.error('Server error:', err));
+    }
+  </script>
+</div>
+
+        <div class="grid g2">
+          <div class="card">
+            <div class="between" style="margin-bottom:14px">
+              <h4 style="margin:0">Live Transaction Feed</h4>
+              <span class="pill live">streaming</span>
+            </div>
+            <div class="feed" id="liveFeed"></div>
+          </div>
+          <div class="card">
+            <h4>Quick Actions</h4>
+            <div class="grid" style="grid-template-columns:1fr 1fr;gap:10px">
+              <button class="btn" data-goto="transfer">⇄ Send Money</button>
+              <button class="btn" data-goto="wallets">◎ Wallets</button>
+              <button class="btn" data-goto="exchange">₦ Exchange</button>
+              <button class="btn" data-goto="statements">▤ Statement</button>
+            </div>
+            <div class="divider"></div>
+            <h4>Recent Activity</h4>
+            <div id="ovRecent"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TRANSFER -->
+      <section class="page" id="page-transfer">
+        <div class="grid g2">
+          <div class="card">
+            <h4>New Transfer</h4>
+            <div class="field">
+              <label>Destination</label>
+              <select id="trDest">
+                <option value="bank">Bank Account (Interbank)</option>
+                <option value="wallet">GPB Wallet</option>
+                <option value="crypto">Crypto Wallet Address</option>
+              </select>
+            </div>
+            <div class="field" id="bankField">
+              <label>Destination Bank</label>
+              <select id="trBank"></select>
+            </div>
+            <div class="field">
+              <label id="trAcctLabel">Account Number</label>
+              <input type="text" id="trAcct" inputmode="numeric" maxlength="34" placeholder="Enter 10-digit account number">
+            </div>
+            <div class="field">
+              <label>Resolved Account Name</label>
+              <input type="text" id="trName" readonly placeholder="Name enquiry runs automatically" style="color:var(--green)">
+            </div>
+            <div class="field">
+              <label>Amount (NGN)</label>
+              <input type="number" id="trAmount" placeholder="0.00" min="1" step="0.01">
+            </div>
+            <div class="field">
+              <label>Narration</label>
+              <input type="text" id="trNote" placeholder="What is this for?" maxlength="60">
+            </div>
+            <button class="btn btn-primary btn-block" id="trSend">Continue →</button>
+            <div class="hint">Fee: ₦10 (&lt;₦5,000) · ₦25 (&lt;₦50,000) · ₦50 (above). Name enquiry is simulated in this Live.</div>
+          </div>
+
+          <div class="card">
+            <h4>Saved Beneficiaries</h4>
+            <div id="beneficiaries"></div>
+            <div class="divider"></div>
+            <h4>Transfer Limits</h4>
+            <div class="kv"><span>Per transaction</span><b>₦5,000,000.00</b></div>
+            <div class="kv"><span>Daily limit</span><b>₦20,000,000.00</b></div>
+            <div class="kv"><span>Used today</span><b id="trUsedToday">₦0.00</b></div>
+            <div class="kv"><span>Channel</span><b>NIP / Instant</b></div>
+            <div class="divider"></div>
+            <h4>Interbank Routing</h4>
+            <div class="kv"><span>Institution</span><b>Global Pilgrim Bank</b></div>
+            <div class="kv"><span>Bank code</span><b class="mono">920</b></div>
+            <div class="kv"><span>NIP status</span><b class="up">READY TO RECEIVE</b></div>
+            <div class="kv"><span>SWIFT/BIC</span><b class="mono">GPBBNGLA</b></div>
+          </div>
+        </div>
+
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#eef2f7;color:#182334;font-family:Arial,sans-serif}
+header{background:#092c50;color:white;padding:22px}
+header h2{margin:0 0 8px}
+header p{margin:5px 0;color:#d3e3f3;font-size:13px}
+.container{max-width:950px;margin:auto;padding:17px}
+.card{background:white;border-radius:14px;padding:19px;margin-bottom:17px;box-shadow:0 3px 14px #0000000c}
+.balance{background:linear-gradient(130deg,#063b67,#087e83);color:white;padding:25px;border-radius:16px;margin-bottom:17px}
+.balance h1{font-size:34px;margin:12px 0}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.stat{background:#f3f7fb;padding:16px;border-radius:10px}
+.stat strong{display:block;font-size:21px;margin-top:8px}
+.credit{color:#07834b}
+.debit{color:#d23c42}
+.pending{color:#b47a00}
+label{display:block;font-weight:bold;margin:13px 0 6px}
+input,select,textarea{width:100%;padding:13px;border:1px solid #ccd5df;border-radius:8px;font-size:15px;background:white}
+textarea{min-height:75px}
+button{padding:13px 17px;border:0;border-radius:8px;font-weight:bold;cursor:pointer}
+button:disabled{opacity:.5}
+.green{background:#07834b;color:white}
+.red{background:#d23c42;color:white}
+.blue{background:#075b91;color:white}
+.grey{background:#e7edf3;color:#26394b}
+.actions{display:flex;gap:10px;margin-top:15px}
+.actions button{flex:1}
+.transaction{padding:15px 0;border-bottom:1px solid #e7ebf0;display:flex;justify-content:space-between;gap:12px}
+.transaction small{display:block;color:#778393;margin-top:5px}
+.amount{font-weight:bold;white-space:nowrap}
+.status{font-size:12px;font-weight:bold;margin-top:7px}
+.receipt{border:1px dashed #9aa8b6;padding:20px;border-radius:10px;background:#fff}
+.receipt h2{text-align:center;color:#075b91}
+.receipt p{border-bottom:1px solid #eee;padding:8px 0;margin:0;overflow-wrap:anywhere}
+.notice{background:#fff7df;padding:12px;border-radius:8px;color:#795800;font-size:13px;line-height:1.5}
+.empty{text-align:center;color:#8793a1;padding:22px}
+.footer{text-align:center;color:#7a8794;font-size:12px;padding:20px}
+.hidden{display:none}
+@media(max-width:500px){
+ .actions{flex-direction:column}
+ .balance h1{font-size:29px}
+}
+@media print{
+ body *{visibility:hidden}
+ #receiptArea,#receiptArea *{visibility:visible}
+ #receiptArea{position:absolute;left:0;top:0;width:100%;padding:20px}
+ .no-print{display:none!important}
+}
+</style>
+</head>
+
+<body>
+
+<header>
+ <h2>GLOBAL PILGRIM</h2>
+ <p>GLOBAL PILGRIM PAYMENT GATEWAY</p>
+ <p>Merchant ID: 1000000001</p>
+</header>
+
+<main class="container">
+
+<section class="balance">
+ <small>AVAILABLE WALLET BALANCE</small>
+ <h1 id="balance">₦0.00</h1>
+ <div id="divisionDisplay">GLOBAL PILGRIM BANK</div>
+ <p>Merchant Account: 1000000001</p>
+</section>
+
+<section class="card">
+ <h3>Financial Summary</h3>
+ <div class="stats">
+  <div class="stat">
+   Total Credited
+   <strong class="credit" id="totalCredit">₦0.00</strong>
+  </div>
+  <div class="stat">
+   Total Debited
+   <strong class="debit" id="totalDebit">₦0.00</strong>
+  </div>
+  <div class="stat">
+   Pending Withdrawals
+   <strong class="pending" id="pendingTotal">₦0.00</strong>
+  </div>
+  <div class="stat">
+   Completed Withdrawals
+   <strong id="completedTotal">₦0.00</strong>
+  </div>
+ </div>
+</section>
+
+<section class="card">
+ <h3>Wallet Settings</h3>
+
+ <label>Global Pilgrim Division</label>
+ <select id="division" onchange="render()">
+  <option>GLOBAL PILGRIM BANK</option>
+  <option>GLOBAL PILGRIM MARKET</option>
+  <option>GLOBAL PILGRIM TRADE</option>
+  <option>PILGRIM COIN</option>
+ </select>
+
+ <label>Currency</label>
+ <select id="currency" onchange="render()">
+  <option value="NGN">NGN - Nigerian Naira</option>
+  <option value="USD">USD - US Dollar</option>
+  <option value="PGC">PGC - Pilgrim Coin</option>
+ </select>
+</section>
+
+<section class="card">
+ <h3>Record Wallet Credit or Debit</h3>
+ <div class="notice">
+  LIVEnstration only. These manual entries do not verify or move real money.
+ </div>
+
+ <label>Amount</label>
+ <input id="amount" type="number" min="0.01" step="0.01" placeholder="Enter amount">
+
+ <label>Description</label>
+ <input id="description" maxlength="100" placeholder="Transaction description">
+
+ <div class="actions">
+  <button class="green" onclick="record('CREDIT')">+ Credit</button>
+  <button class="red" onclick="record('DEBIT')">− Debit</button>
+ </div>
+</section>
+
+<section class="card">
+ <h3>Withdraw to Another Bank, Card or Wallet</h3>
+
+ <div class="notice">
+  Withdrawal requests are recorded as PENDING in this LIVEnstration.
+  Actual payouts require an authorized bank or payment provider.
+ </div>
+
+ <form id="withdrawForm">
+  <label>Withdrawal Destination</label>
+  <select id="destinationType" required>
+   <option value="BANK">Bank Account</option>
+   <option value="CARD">Payment Card</option>
+   <option value="WALLET">Digital Wallet</option>
+  </select>
+
+  <label>Account Holder's Full Name</label>
+  <input id="holderName" maxlength="100" required placeholder="Full account holder name">
+
+  <div id="bankFields">
+   <label>Bank Name</label>
+   <input id="bankName" maxlength="100" placeholder="Enter receiving bank name">
+
+   <label>Account Number</label>
+   <input id="accountNumber" maxlength="34" placeholder="Enter account number">
+  </div>
+
+  <div id="cardFields" class="hidden">
+   <label>Card Network</label>
+   <select id="cardNetwork">
+    <option>Visa</option>
+    <option>Mastercard</option>
+    <option>Verve</option>
+    <option>Other</option>
+   </select>
+
+   <label>Card Reference / Token</label>
+   <input id="cardReference" maxlength="100" placeholder="Use a secure processor token">
+   <p class="notice">Never enter a full card number, CVV or PIN in this LIVE.</p>
+  </div>
+
+  <div id="walletFields" class="hidden">
+   <label>Wallet Provider</label>
+   <input id="walletProvider" maxlength="100" placeholder="Wallet provider name">
+
+   <label>Wallet Address or Account ID</label>
+   <input id="walletAddress" maxlength="150" placeholder="Destination wallet">
+  </div>
+
+  <label>Amount to Send</label>
+  <input id="withdrawAmount" type="number" min="0.01" step="0.01" required placeholder="Enter withdrawal amount">
+
+  <label>Currency</label>
+  <input id="withdrawCurrency" value="NGN" readonly>
+
+  <label>Customer Email for Alert</label>
+  <input id="email" type="email" maxlength="150" placeholder="customer@example.com">
+
+  <label>Customer Phone Number for SMS Alert</label>
+  <input id="phone" type="tel" maxlength="25" placeholder="+234...">
+
+  <label>Payment Description</label>
+  <textarea id="withdrawDescription" maxlength="200" placeholder="Reason for withdrawal"></textarea>
+
+  <div class="actions">
+   <button class="red" type="submit">Submit Withdrawal</button>
+  </div>
+ </form>
+</section>
+
+<section class="card">
+ <h3>Transaction History</h3>
+ <div id="history"><div class="empty">No transactions yet.</div></div>
+</section>
+
+<section class="card">
+ <h3>SMS and Email Notifications</h3>
+ <div class="notice">
+  The notification records below are LIVEnstrations. Real SMS and email
+  delivery requires a connected SMS and email service.
+ </div>
+ <div id="notifications"><div class="empty">No alerts yet.</div></div>
+</section>
+
+<section class="card hidden" id="receiptArea">
+ <div class="receipt">
+  <h2>GLOBAL PILGRIM</h2>
+  <h3 style="text-align:center">TRANSACTION RECEIPT</h3>
+  <div id="receiptContent"></div>
+  <p style="text-align:center">GLOBAL PILGRIM PAYMENT GATEWAY</p>
+  <p style="text-align:center">Merchant ID: 1000000001</p>
+  <p style="text-align:center">Keep this receipt for your records.</p>
+ </div>
+ <div class="actions no-print">
+  <button class="blue" onclick="window.print()">Print / Save Receipt</button>
+  <button class="grey" onclick="closeReceipt()">Close Receipt</button>
+ </div>
+</section>
+
+<div class="footer">
+ GLOBAL PILGRIM PAYMENT GATEWAY<br>
+ Merchant ID: 1000000001
+</div>
+
+</main>
+
+<script>
+const GLOBAL_PILGRIM_MERCHANT = {
+ merchantName: "GLOBAL PILGRIM",
+ merchantId: "1000000001",
+ gatewayName: "GLOBAL PILGRIM PAYMENT GATEWAY",
+ divisions: [
+  "GLOBAL PILGRIM BANK",
+  "GLOBAL PILGRIM MARKET",
+  "GLOBAL PILGRIM TRADE",
+  "PILGRIM COIN"
+ ]
+};
+
+const STORE = "global_pilgrim_wallet_v2";
+
+let database = {
+ wallets:{},
+ transactions:[],
+ notifications:[]
+};
+
+let currentDivision = GLOBAL_PILGRIM_MERCHANT.divisions[0];
+let currentCurrency = "NGN";
+
+function loadData(){
+ try{
+  const saved=JSON.parse(localStorage.getItem(STORE));
+  if(saved) database=saved;
+ }catch(e){
+  console.warn("Could not read saved wallet data");
+ }
+ if(!database.wallets)database.wallets={};
+ if(!database.transactions)database.transactions=[];
+ if(!database.notifications)database.notifications=[];
+}
+
+function saveData(){
+ localStorage.setItem(STORE,JSON.stringify(database));
+}
+
+function key(){
+ return currentDivision+"_"+currentCurrency;
+}
+
+function wallet(){
+ if(!database.wallets[key()]){
+  database.wallets[key()]={balance:0};
+ }
+ return database.wallets[key()];
+}
+
+function money(value){
+ if(currentCurrency==="PGC"){
+  return Number(value).toLocaleString("en-US",{minimumFractionDigits:2})+" PGC";
+ }
+ return new Intl.NumberFormat("en-NG",{
+  style:"currency",currency:currentCurrency
+ }).format(value);
+}
+
+function reference(prefix){
+ return prefix+"-"+Date.now()+"-"+Math.random().toString(36).slice(2,7).toUpperCase();
+}
+
+function record(type){
+ const amount=Number(document.getElementById("amount").value);
+ const description=document.getElementById("description").value.trim();
+
+ if(!Number.isFinite(amount)||amount<=0){
+  alert("Enter a valid amount.");
+  return;
+ }
+
+ const w=wallet();
+ if(type==="DEBIT"&&amount>w.balance){
+  alert("Insufficient balance.");
+  return;
+ }
+
+ w.balance=type==="CREDIT"?w.balance+amount:w.balance-amount;
+
+ const tx={
+  reference:reference("GP"),
+  type,
+  status:"LIVE_RECORDED",
+  amount,
+  currency:currentCurrency,
+  division:currentDivision,
+  description:description||(type==="CREDIT"?"Wallet credit":"Wallet debit"),
+  date:new Date().toISOString()
+ };
+
+ database.transactions.unshift(tx);
+ saveData();
+ document.getElementById("amount").value="";
+ document.getElementById("description").value="";
+ addNotification(tx,"LIVE transaction recorded");
+ render();
+}
+
+function addNotification(tx,message){
+ database.notifications.unshift({
+  reference:tx.reference,
+  message,
+  emailStatus:"LIVE ONLY - SENT",
+  smsStatus:"LIVE ONLY - SENT",
+  date:new Date().toISOString()
+ });
+ saveData();
+}
+
+function destinationChanged(){
+ const type=document.getElementById("destinationType").value;
+ document.getElementById("bankFields").classList.toggle("hidden",type!=="BANK");
+ document.getElementById("cardFields").classList.toggle("hidden",type!=="CARD");
+ document.getElementById("walletFields").classList.toggle("hidden",type!=="WALLET");
+ document.getElementById("accountNumber").required=type==="BANK";
+ document.getElementById("bankName").required=type==="BANK";
+ document.getElementById("cardReference").required=type==="CARD";
+ document.getElementById("walletAddress").required=type==="WALLET";
+}
+
+document.getElementById("destinationType")
+ .addEventListener("change",destinationChanged);
+
+document.getElementById("currency").addEventListener("change",()=>{
+ document.getElementById("withdrawCurrency").value=currentCurrency;
+});
+
+document.getElementById("withdrawForm").addEventListener("submit",function(e){
+ e.preventDefault();
+
+ const amount=Number(document.getElementById("withdrawAmount").value);
+ const type=document.getElementById("destinationType").value;
+ const w=wallet();
+
+ const pendingForWallet=database.transactions
+  .filter(t=>t.type==="WITHDRAWAL"&&t.status==="PENDING"&&
+   t.division===currentDivision&&t.currency===currentCurrency)
+  .reduce((sum,t)=>sum+t.amount,0);
+
+ if(!Number.isFinite(amount)||amount<=0){
+  alert("Enter a valid withdrawal amount.");
+  return;
+ }
+
+ if(amount>w.balance-pendingForWallet){
+  alert("Insufficient available balance after pending withdrawals.");
+  return;
+ }
+
+ const holder=document.getElementById("holderName").value.trim();
+ let destination={type,holder};
+
+ if(type==="BANK"){
+  destination.bank=document.getElementById("bankName").value.trim();
+  destination.account=document.getElementById("accountNumber").value.trim();
+ }else if(type==="CARD"){
+  destination.network=document.getElementById("cardNetwork").value;
+  destination.cardReference=document.getElementById("cardReference").value.trim();
+ }else{
+  destination.provider=document.getElementById("walletProvider").value.trim();
+  destination.wallet=document.getElementById("walletAddress").value.trim();
+ }
+
+ const tx={
+  reference:reference("GPWDR"),
+  type:"WITHDRAWAL",
+  status:"PENDING",
+  amount,
+  currency:currentCurrency,
+  division:currentDivision,
+  holder,
+  destination,
+  email:document.getElementById("email").value.trim(),
+  phone:document.getElementById("phone").value.trim(),
+  description:document.getElementById("withdrawDescription").value.trim(),
+  date:new Date().toISOString()
+ };
+
+ database.transactions.unshift(tx);
+ addNotification(tx,"Withdrawal request received and awaiting approval");
+ saveData();
+
+ this.reset();
+ destinationChanged();
+ document.getElementById("withdrawCurrency").value=currentCurrency;
+
+ render();
+ showReceipt(tx);
+
+ alert("Withdrawal request recorded. Status: PENDING. No external money has been sent.");
+});
+
+function showReceipt(tx){
+ const d=tx.destination||{};
+ const fields=[
+  ["Transaction Reference",tx.reference],
+  ["Transaction Type",tx.type],
+  ["Status",tx.status],
+  ["Account Holder",tx.holder||"-"],
+  ["Destination Type",d.type||"-"],
+  ["Bank Name",d.bank||"-"],
+  ["Account Number",d.account||"-"],
+  ["Card Network",d.network||"-"],
+  ["Card Processor Reference",d.cardReference||"-"],
+  ["Wallet Provider",d.provider||"-"],
+  ["Wallet Address",d.wallet||"-"],
+  ["Amount",Number(tx.amount).toLocaleString()+" "+tx.currency],
+  ["Division",tx.division],
+  ["Date",new Date(tx.date).toLocaleDateString()],
+  ["Time",new Date(tx.date).toLocaleTimeString()],
+  ["Description",tx.description||"-"]
+ ];
+
+ document.getElementById("receiptContent").innerHTML=fields.map(([a,b])=>
+  `<p><strong>${escapeHTML(a)}:</strong> ${escapeHTML(b)}</p>`
+ ).join("");
+
+ document.getElementById("receiptArea").classList.remove("hidden");
+ document.getElementById("receiptArea").scrollIntoView({behavior:"smooth"});
+}
+
+function closeReceipt(){
+ document.getElementById("receiptArea").classList.add("hidden");
+}
+
+function escapeHTML(value){
+ return String(value).replace(/[&<>"']/g,c=>({
+  "&":"&amp;","<":"&lt;",">":"&gt;",
+  '"':"&quot;","'":"&#39;"
+ })[c]);
+}
+
+function showTransaction(tx){
+ showReceipt(tx);
+}
+
+function render(){
+ currentDivision=document.getElementById("division").value;
+ currentCurrency=document.getElementById("currency").value;
+
+ document.getElementById("withdrawCurrency").value=currentCurrency;
+ document.getElementById("divisionDisplay").textContent=currentDivision;
+
+ const w=wallet();
+ const relevant=database.transactions.filter(t=>
+  t.division===currentDivision&&t.currency===currentCurrency
+ );
+
+ const credits=relevant.filter(t=>t.type==="CREDIT")
+  .reduce((s,t)=>s+t.amount,0);
+
+ const debits=relevant.filter(t=>t.type==="DEBIT")
+  .reduce((s,t)=>s+t.amount,0);
+
+ const pending=relevant.filter(t=>t.type==="WITHDRAWAL"&&t.status==="PENDING")
+  .reduce((s,t)=>s+t.amount,0);
+
+ const completed=relevant.filter(t=>t.type==="WITHDRAWAL"&&t.status==="PAID")
+  .reduce((s,t)=>s+t.amount,0);
+
+ document.getElementById("balance").textContent=money(w.balance);
+ document.getElementById("totalCredit").textContent=money(credits);
+ document.getElementById("totalDebit").textContent=money(debits);
+ document.getElementById("pendingTotal").textContent=money(pending);
+ document.getElementById("completedTotal").textContent=money(completed);
+
+ const history=document.getElementById("history");
+
+ if(relevant.length===0){
+  history.innerHTML='<div class="empty">No transactions yet.</div>';
+ }else{
+  history.innerHTML=relevant.map(t=>`
+   <div class="transaction">
+    <div>
+     <strong>${escapeHTML(t.description||t.type)}</strong>
+     <small>${new Date(t.date).toLocaleString()}</small>
+     <small>Ref: ${escapeHTML(t.reference)}</small>
+     <div class="status ${t.status==="PENDING"?"pending":t.type==="CREDIT"?"credit":"debit"}">
+      ${escapeHTML(t.status)}
+     </div>
+     <button class="grey" style="margin-top:9px;padding:8px 12px"
+      onclick="showTransactionByRef('${escapeHTML(t.reference)}')">
+      View Receipt
+     </button>
+    </div>
+    <div class="amount ${t.type==="CREDIT"?"credit":t.type==="DEBIT"?"debit":"pending"}">
+     ${t.type==="CREDIT"?"+":t.type==="DEBIT"?"−":""}${money(t.amount)}
+    </div>
+   </div>
+  `).join("");
+ }
+
+ const notes=document.getElementById("notifications");
+ if(database.notifications.length===0){
+  notes.innerHTML='<div class="empty">No alerts yet.</div>';
+ }else{
+  notes.innerHTML=database.notifications.map(n=>`
+   <div class="transaction">
+    <div>
+     <strong>${escapeHTML(n.message)}</strong>
+     <small>Reference: ${escapeHTML(n.reference)}</small>
+     <small>SMS: ${escapeHTML(n.smsStatus)}</small>
+     <small>Email: ${escapeHTML(n.emailStatus)}</small>
+     <small>${new Date(n.date).toLocaleString()}</small>
+    </div>
+   </div>
+  `).join("");
+ }
+}
+
+function showTransactionByRef(ref){
+ const tx=database.transactions.find(t=>t.reference===ref);
+ if(tx)showReceipt(tx);
+}
+
+loadData();
+destinationChanged();
+render();
+</script>
+
+</div>
+      </section>
+
+      <!-- TRANSACTIONS -->
+      <section class="page" id="page-transactions">
+        <div class="card">
+          <div class="between" style="margin-bottom:16px">
+            <h4 style="margin:0">Transaction Register</h4>
+            <div class="row">
+              <input type="text" id="txSearch" placeholder="Search ID, name, reference…" style="background:var(--bg2);border:1px solid var(--line);border-radius:9px;padding:9px 13px;font-size:13px;width:250px">
+              <select id="txFilter" style="background:var(--bg2);border:1px solid var(--line);border-radius:9px;padding:9px 13px;font-size:13px">
+                <option value="">All statuses</option>
+                <option value="SUCCESS">Success</option>
+                <option value="PENDING">Pending</option>
+                <option value="FAILED">Failed</option>
+              </select>
+            </div>
+          </div>
+          <div style="overflow-x:auto">
+            <table>
+              <thead><tr>
+                <th>Serial</th><th>Transaction ID</th><th>Type</th><th>Counterparty</th>
+                <th>Amount</th><th>Channel</th><th>Status</th><th>Date &amp; Time</th>
+              </tr></thead>
+              <tbody id="txBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- WALLETS -->
+      <section class="page" id="page-wallets">
+        <div class="grid g3" id="walletGrid" style="margin-bottom:16px"></div>
+        <div class="grid g2">
+          <div class="card">
+            <h4>Crypto Wallet Addresses</h4>
+            <div id="cryptoList"></div>
+          </div>
+          <div class="card">
+            <h4>Wallet Operations</h4>
+            <div class="field"><label>Operation</label>
+              <select id="wOp">
+                <option value="bank2wallet">Bank → Wallet</option>
+                <option value="wallet2bank">Wallet → Bank</option>
+                <option value="crypto2fiat">Crypto → Fiat</option>
+                <option value="fiat2crypto">Fiat → Crypto</option>
+              </select>
+            </div>
+            <div class="field"><label>Asset / Currency</label><select id="wAsset"></select></div>
+            <div class="field"><label>Amount</label><input type="number" id="wAmount" placeholder="0.00" min="0.01" step="0.01"></div>
+            <button class="btn btn-blue btn-block" id="wGo">Execute</button>
+            <div class="hint">HD wallet derivation, key encryption and cold/hot segregation are simulated here. In production these run in an HSM with multi-signature approval.</div>
+          </div>
+        </div>
+        <div> 
+<style>
+:root {
+  --primary: #073b2a;
+  --secondary: #0b6848;
+  --gold: #d8ad45;
+  --background: #f2f5f3;
+  --white: #fff;
+  --text: #182820;
+  --muted: #718078;
+  --border: #dce5df;
+  --danger: #c33c3c;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: var(--background);
+  color: var(--text);
+  font-family: Arial, sans-serif;
+}
+header {
+  background: linear-gradient(120deg,var(--primary),var(--secondary));
+  color: white;
+  padding: 22px 16px;
+}
+.header-inner {
+  max-width: 1100px;
+  margin: auto;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+.brand { font-size: 21px; font-weight: 800; }
+.brand small {
+  display: block;
+  font-size: 11px;
+  color: #e8d39b;
+  margin-top: 5px;
+  letter-spacing: 2px;
+}
+.merchant {
+  font-size: 11px;
+  color: #f4dfaa;
+  text-align: right;
+}
+main {
+  max-width: 1100px;
+  margin: 25px auto;
+  padding: 0 15px 40px;
+}
+h2 { font-size: 18px; margin: 0 0 15px; }
+h3 { font-size: 15px; margin: 0 0 13px; }
+.grid {
+  display: grid;
+  grid-template-columns: repeat(2,minmax(0,1fr));
+  gap: 16px;
+}
+.card {
+  background: white;
+  border: 1px solid var(--border);
+  border-radius: 13px;
+  padding: 19px;
+  margin-bottom: 17px;
+  box-shadow: 0 3px 12px rgba(0,0,0,.035);
+}
+.balance-card {
+  background: linear-gradient(120deg,#073b2a,#0b6848);
+  color: white;
+  border: 0;
+}
+.balance-card .muted { color: #d4e6dc; }
+.balance-amount {
+  font-size: 30px;
+  font-weight: 800;
+  margin: 12px 0;
+  overflow-wrap: anywhere;
+}
+.muted { color: var(--muted); font-size: 12px; }
+label {
+  display: block;
+  font-size: 12px;
+  font-weight: 700;
+  margin: 13px 0 6px;
+}
+input, select {
+  width: 100%;
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: white;
+  color: var(--text);
+  font-size: 14px;
+}
+button {
+  border: 0;
+  border-radius: 8px;
+  padding: 12px 16px;
+  background: var(--secondary);
+  color: white;
+  font-weight: 700;
+  cursor: pointer;
+  width: 100%;
+  margin-top: 14px;
+}
+button:hover { filter: brightness(.94); }
+button:disabled { opacity: .55; cursor: not-allowed; }
+button.secondary {
+  background: #e9f1ec;
+  color: var(--primary);
+}
+button.gold { background: #b88a27; }
+.notice {
+  background: #fff8e8;
+  border: 1px solid #f0dfb8;
+  color: #74551a;
+  border-radius: 8px;
+  padding: 11px;
+  font-size: 12px;
+  line-height: 1.5;
+  margin-top: 12px;
+}
+.status {
+  display: inline-block;
+  border-radius: 20px;
+  padding: 5px 9px;
+  background: #edf1ee;
+  font-size: 10px;
+  font-weight: 700;
+}
+.status.PAID, .status.APPROVED { color: #087747; background: #e4f5eb; }
+.status.PENDING { color: #966400; background: #fff3d4; }
+.status.FAILED, .status.REJECTED { color: #b32e2e; background: #ffebeb; }
+.status.PROCESSING { color: #235b9b; background: #e9f1ff; }
+.table-wrap { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; min-width: 560px; }
+th, td {
+  text-align: left;
+  padding: 12px 9px;
+  border-bottom: 1px solid var(--border);
+  font-size: 12px;
+}
+th { color: var(--muted); font-size: 11px; }
+.empty { text-align: center; color: var(--muted); padding: 25px; }
+.message {
+  display: none;
+  border-radius: 8px;
+  padding: 12px;
+  font-size: 13px;
+  margin-bottom: 14px;
+}
+.message.show { display: block; }
+.message.error { background: #ffeded; color: #a12a2a; }
+.message.success { background: #e8f7ee; color: #17653b; }
+footer {
+  text-align: center;
+  padding: 25px;
+  color: var(--muted);
+  font-size: 11px;
+}
+@media(max-width:700px) {
+  .grid { grid-template-columns: 1fr; }
+  .balance-amount { font-size: 25px; }
+  .header-inner { align-items: flex-start; }
+}
+</style>
+  <div class="header-inner">
+    <div class="brand">
+      GLOBAL PILGRIM
+      <small>PAYMENT GATEWAY</small>
+    </div>
+    <div class="merchant">
+      MERCHANT REFERENCE<br>
+      <strong>1000000001</strong>
+    </div>
+  </div>
+<main>
+
+  <div id="message" class="message"></div>
+
+  <section class="card balance-card">
+    <div class="muted">AVAILABLE ACCOUNT BALANCE</div>
+    <div class="balance-amount" id="balance">Loading balance...</div>
+    <div class="muted" id="accountInfo">Account information will appear here.</div>
+    <button class="secondary" onclick="refreshAll()">Refresh account</button>
+  </section>
+
+  <div class="grid">
+
+    <!-- DEPOSIT SECTION -->
+    <section class="card">
+      <h2>Deposit Funds</h2>
+      <p class="muted">Add funds to your Global Pilgrim account.</p>
+
+      <label>Deposit amount</label>
+      <input id="depositAmount" type="number" min="1"
+        step="0.01" placeholder="Enter amount">
+
+      <label>Currency</label>
+      <select id="depositCurrency">
+        <option value="NGN">NGN - Nigerian Naira</option>
+        <option value="USD">USD - US Dollar</option>
+        <option value="PGC">PGC - Pilgrim Coin</option>
+      </select>
+
+      <label>Deposit method</label>
+      <select id="depositMethod" onchange="showDepositMethod()">
+        <option value="BANK_TRANSFER">Bank Transfer - Manual Approval</option>
+        <option value="ONLINE_GATEWAY">Online Payment Gateway</option>
+      </select>
+
+      <div id="bankInstructions" class="notice">
+        Submit your bank-transfer deposit request. The bank details
+        configured by Global Pilgrim will be displayed after the
+        backend is connected. Your account will only be credited
+        after payment verification.
+      </div>
+
+      <div id="onlineInstructions" class="notice" style="display:none">
+        Online payment will open a secure checkout provided by the
+        connected payment processor. Do not enter card PIN or CVV
+        directly into this page.
+      </div>
+
+      <button id="depositButton" onclick="submitDeposit()">
+        Continue Deposit
+      </button>
+    </section>
+
+    <!-- WITHDRAWAL SECTION -->
+    <section class="card">
+      <h2>Withdraw Funds</h2>
+      <p class="muted">Request a withdrawal from your account.</p>
+
+      <label>Withdrawal amount</label>
+      <input id="withdrawAmount" type="number" min="1"
+        step="0.01" placeholder="Enter amount">
+
+      <label>Currency</label>
+      <select id="withdrawCurrency">
+        <option value="NGN">NGN - Nigerian Naira</option>
+        <option value="USD">USD - US Dollar</option>
+        <option value="PGC">PGC - Pilgrim Coin</option>
+      </select>
+
+      <label>Withdrawal destination</label>
+      <select id="withdrawMethod">
+        <option value="BANK_TRANSFER">Bank Account</option>
+        <option value="CARD">Eligible Card Refund</option>
+        <option value="WALLET">External Wallet</option>
+      </select>
+
+      <label>Account or wallet holder name</label>
+      <input id="withdrawName" type="text" placeholder="Account holder name">
+
+      <label>Bank name / wallet network</label>
+      <input id="withdrawBank" type="text" placeholder="Enter bank or network">
+
+      <label>Account number / wallet address</label>
+      <input id="withdrawDestination" type="text"
+        placeholder="Enter destination">
+
+      <button id="withdrawButton" onclick="submitWithdrawal()">
+        Submit Withdrawal Request
+      </button>
+
+      <div class="notice">
+        Withdrawal requests are subject to balance verification,
+        security checks and payment-provider processing.
+      </div>
+    </section>
+
+  </div>
+
+  <!-- DEPOSIT INSTRUCTIONS -->
+  <section class="card">
+    <h2>Global Pilgrim Deposit Information</h2>
+    <div id="gatewayInfo" class="muted">
+      Deposit instructions will load when the payment backend is connected.
+    </div>
+  </section>
+
+  <!-- TRANSACTION HISTORY -->
+  <section class="card">
+    <h2>Transaction History</h2>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Reference</th>
+            <th>Type</th>
+            <th>Amount</th>
+            <th>Status</th>
+            <th>Date</th>
+          </tr>
+        </thead>
+        <tbody id="transactions">
+          <tr><td colspan="5" class="empty">Loading transactions...</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  GLOBAL PILGRIM PAYMENT GATEWAY<br>
+  Internal Merchant Reference: 1000000001<br>
+  © Global Pilgrim. All rights reserved.
+</footer>
+
+<script>
+"use strict";
+
+/*
+  GLOBAL PILGRIM FRONTEND
+
+  This page expects an authenticated backend session using secure
+  cookies. The server must identify the customer from that session.
+
+  Do not trust a customer ID, balance, account role or payment status
+  supplied by the browser.
+
+  Expected backend routes:
+    GET  /api/balance
+    GET  /api/transactions
+    GET  /api/gateway
+    POST /api/deposit
+    POST /api/payments/checkout
+    POST /api/withdraw
+
+  The backend must verify deposits and process payouts.
+*/
+
+const GP = {
+  merchantId: "1000000001",
+  name: "GLOBAL PILGRIM",
+  api: ""
+};
+
+const $ = id => document.getElementById(id);
+
+function money(amount, currency) {
+  const number = Number(amount || 0);
+  return new Intl.NumberFormat("en-NG", {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2
+  }).format(number) + " " + (currency || "NGN");
+}
+
+function showMessage(message, type = "success") {
+  const box = $("message");
+  box.textContent = message;
+  box.className = "message show " + type;
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+function hideMessage() {
+  $("message").className = "message";
+}
+
+async function api(path, options = {}) {
+  const response = await fetch(GP.api + path, {
+    ...options,
+    credentials: "include",
+    headers: {
+      "Content-Type": "application/json",
+      ...(options.headers || {})
+    }
+  });
+
+  let data = {};
+  try {
+    data = await response.json();
+  } catch (_) {}
+
+  if (!response.ok) {
+    throw new Error(data.message || data.error ||
+      "Request failed. Please try again.");
+  }
+
+  return data;
+}
+
+function showDepositMethod() {
+  const method = $("depositMethod").value;
+  $("bankInstructions").style.display =
+    method === "BANK_TRANSFER" ? "block" : "none";
+  $("onlineInstructions").style.display =
+    method === "ONLINE_GATEWAY" ? "block" : "none";
+}
+
+async function refreshBalance() {
+  const data = await api("/api/balance");
+
+  const balance = data.balance;
+  if (balance === undefined || balance === null) {
+    throw new Error("The server did not return an account balance.");
+  }
+
+  const currency = data.currency || "NGN";
+  $("balance").textContent = money(balance, currency);
+
+  $("accountInfo").textContent =
+    "Account: " + (data.accountNumber || "Connected account") +
+    " | " + GP.name;
+
+  return data;
+}
+
+async function refreshTransactions() {
+  const data = await api("/api/transactions");
+  const rows = Array.isArray(data) ? data :
+    (data.transactions || []);
+
+  const body = $("transactions");
+  body.innerHTML = "";
+
+  if (!rows.length) {
+    body.innerHTML =
+      '<tr><td colspan="5" class="empty">No transactions found.</td></tr>';
+    return;
+  }
+
+  rows.forEach(item => {
+    const tr = document.createElement("tr");
+
+    const values = [
+      item.reference || item.id || "—",
+      item.type || "—",
+      money(item.amount, item.currency || "NGN"),
+      item.status || "PENDING",
+      item.createdAt ? new Date(item.createdAt).toLocaleString() : "—"
+    ];
+
+    values.forEach((value, index) => {
+      const td = document.createElement("td");
+
+      if (index === 3) {
+        const badge = document.createElement("span");
+        badge.className = "status " + String(value).toUpperCase();
+        badge.textContent = value;
+        td.appendChild(badge);
+      } else {
+        td.textContent = value;
+      }
+
+      tr.appendChild(td);
+    });
+
+    body.appendChild(tr);
+  });
+}
+
+async function refreshGatewayInfo() {
+  const data = await api("/api/gateway");
+
+  const container = $("gatewayInfo");
+  container.replaceChildren();
+
+  const heading = document.createElement("strong");
+  heading.textContent = data.name || "GLOBAL PILGRIM PAYMENT GATEWAY";
+  container.appendChild(heading);
+
+  const details = document.createElement("p");
+  details.textContent =
+    data.instructions ||
+    "Please follow the deposit instructions supplied by Global Pilgrim.";
+  container.appendChild(details);
+
+  if (data.bankName || data.accountName || data.accountNumber) {
+    const bank = document.createElement("p");
+    bank.textContent =
+      "Bank: " + (data.bankName || "Not configured") +
+      " | Account name: " + (data.accountName || "Not configured") +
+      " | Account number: " + (data.accountNumber || "Not configured");
+    container.appendChild(bank);
+  }
+}
+
+async function refreshAll() {
+  hideMessage();
+
+  try {
+    await Promise.all([
+      refreshBalance(),
+      refreshTransactions(),
+      refreshGatewayInfo()
+    ]);
+  } catch (error) {
+    $("balance").textContent = "Account unavailable";
+    $("accountInfo").textContent = error.message;
+    showMessage(error.message, "error");
+  }
+}
+
+async function submitDeposit() {
+  hideMessage();
+
+  const amount = Number($("depositAmount").value);
+  const currency = $("depositCurrency").value;
+  const method = $("depositMethod").value;
+
+  if (!Number.isFinite(amount) || amount <= 0) {
+    showMessage("Enter a valid deposit amount.", "error");
+    return;
+  }
+
+  const button = $("depositButton");
+  button.disabled = true;
+  button.textContent = "Processing...";
+
+  try {
+    if (method === "BANK_TRANSFER") {
+      const result = await api("/api/deposit", {
+        method: "POST",
+        body: JSON.stringify({
+          amount,
+          currency,
+          method: "BANK_TRANSFER"
+        })
+      });
+
+      showMessage(
+        "Deposit request submitted. Reference: " +
+        (result.reference || result.id || "Pending") +
+        ". Your balance will update after payment verification."
+      );
+    } else {
+      const result = await api("/api/payments/checkout", {
+        method: "POST",
+        body: JSON.stringify({
+          amount,
+          currency,
+          merchantId: GP.merchantId
+        })
+      });
+
+      if (!result.checkoutUrl) {
+        throw new Error("Secure checkout URL was not returned by the server.");
+      }
+
+      const url = new URL(result.checkoutUrl, window.location.origin);
+
+      if (url.protocol !== "https:") {
+        throw new Error("The payment checkout must use a secure HTTPS address.");
+      }
+
+      window.location.assign(url.href);
+      return;
+    }
+
+    $("depositAmount").value = "";
+    await refreshAll();
+
+  } catch (error) {
+    showMessage(error.message, "error");
+  } finally {
+    button.disabled = false;
+    button.textContent = "Continue Deposit";
+  }
+}
+
+async function submitWithdrawal() {
+  hideMessage();
+
+  const amount = Number($("withdrawAmount").value);
+  const currency = $("withdrawCurrency").value;
+  const method = $("withdrawMethod").value;
+  const holder = $("withdrawName").value.trim();
+  const bank = $("withdrawBank").value.trim();
+  const destination = $("withdrawDestination").value.trim();
+
+  if (!Number.isFinite(amount) || amount <= 0) {
+    showMessage("Enter a valid withdrawal amount.", "error");
+    return;
+  }
+
+  if (!holder || !destination) {
+    showMessage("Enter the account holder name and destination.", "error");
+    return;
+  }
+
+  if (method === "BANK_TRANSFER" && !bank) {
+    showMessage("Enter the destination bank name.", "error");
+    return;
+  }
+
+  const button = $("withdrawButton");
+  button.disabled = true;
+  button.textContent = "Submitting...";
+
+  try {
+    const result = await api("/api/withdraw", {
+      method: "POST",
+      body: JSON.stringify({
+        amount,
+        currency,
+        method,
+        destination: {
+          holderName: holder,
+          bankName: bank,
+          accountNumberOrWallet: destination
+        }
+      })
+    });
+
+    showMessage(
+      "Withdrawal request submitted. Reference: " +
+      (result.reference || result.id || "Pending") +
+      ". Check your transaction history for updates."
+    );
+
+    $("withdrawAmount").value = "";
+    $("withdrawName").value = "";
+    $("withdrawBank").value = "";
+    $("withdrawDestination").value = "";
+
+    await refreshAll();
+
+  } catch (error) {
+    showMessage(error.message, "error");
+  } finally {
+    button.disabled = false;
+    button.textContent = "Submit Withdrawal Request";
+  }
+}
+
+showDepositMethod();
+refreshAll();
+</script>
+</div>
+      </section>
+
+      <!-- EXCHANGE -->
+      <section class="page" id="page-exchange">
+        <div class="grid g2">
+          <div class="card">
+            <h4>Currency Exchange</h4>
+            <div class="field"><label>From</label><select id="exFrom"></select></div>
+            <div class="field"><label>To</label><select id="exTo"></select></div>
+            <div class="field"><label>Amount</label><input type="number" id="exAmount" placeholder="0.00" step="0.01" min="0"></div>
+            <div class="card" style="background:var(--bg2);box-shadow:none;padding:14px;margin-bottom:16px">
+              <div class="kv"><span>Rate</span><b id="exRate">—</b></div>
+              <div class="kv"><span>Spread (0.75%)</span><b id="exSpread">—</b></div>
+              <div class="kv"><span>You receive</span><b id="exOut" class="up">—</b></div>
+            </div>
+            <button class="btn btn-primary btn-block" id="exGo">Convert</button>
+          </div>
+          <div class="card">
+            <h4>Live Rates (base: NGN)</h4>
+            <table><thead><tr><th>Currency</th><th>Code</th><th>Buy</th><th>Sell</th></tr></thead><tbody id="rateBody"></tbody></table>
+          </div>
+        </div>
+      </section>
+
+      <!-- CARDS -->
+      <section class="page" id="page-cards">
+        <div class="grid g2" style="margin-bottom:16px">
+          <div class="card" style="background:linear-gradient(135deg,#1b2b4d,#0d1526);border-color:#2b4066">
+            <div class="between"><h4 style="margin:0">Virtual Card</h4><span class="tag ok">ACTIVE</span></div>
+            <div style="margin:18px 0">
+              <div class="mono" style="font-size:19px;letter-spacing:3px">5399 •••• •••• 4821</div>
+              <div class="row" style="margin-top:14px;gap:26px">
+                <div><div class="bal-label" style="font-size:9.5px">Card Holder</div><b style="font-size:13px" id="cardHolder">—</b></div>
+                <div><div class="bal-label" style="font-size:9.5px">Expires</div><b style="font-size:13px">09/28</b></div>
+                <div><div class="bal-label" style="font-size:9.5px">Network</div><b style="font-size:13px">VISA</b></div>
+              </div>
+            </div>
+            <div class="row"><button class="btn btn-sm" id="cardFreeze">Freeze</button><button class="btn btn-sm" id="cardPin">Change PIN</button><button class="btn btn-sm" id="cardLimit">Set Limit</button></div>
+          </div>
+          <div class="card">
+            <h4>Card Controls</h4>
+            <div class="kv"><span>Status</span><b id="cardStatus">ACTIVE</b></div>
+            <div class="kv"><span>Spending limit (daily)</span><b>₦500,000.00</b></div>
+            <div class="kv"><span>Contactless</span><b class="up">Enabled</b></div>
+            <div class="kv"><span>3-D Secure</span><b class="up">Enabled</b></div>
+            <div class="kv"><span>International use</span><b class="up">Enabled</b></div>
+            <div class="kv"><span>Fraud engine</span><b class="up">Monitoring</b></div>
+            <div class="divider"></div>
+            <h4>ATM Operations</h4>
+            <div class="row">
+              <button class="btn btn-sm" data-atm="balance">Balance Enquiry</button>
+              <button class="btn btn-sm" data-atm="mini">Mini Statement</button>
+              <button class="btn btn-sm" data-atm="withdraw">Withdraw</button>
+              <button class="btn btn-sm" data-atm="pin">PIN Change</button>
+            </div>
+            <div class="hint">ATM messages are modelled on ISO 8583 (0200/0210 authorisation requests). Simulation only.</div>
+          </div>
+        </div>
+        <div class="card">
+          <h4>Card Transaction History</h4>
+          <table><thead><tr><th>Merchant</th><th>Amount</th><th>Channel</th><th>Status</th><th>Date</th></tr></thead><tbody id="cardTxBody"></tbody></table>
+        </div>
+      </section>
+
+      <!-- USSD -->
+      <section class="page" id="page-ussd">
+        <div class="grid g2">
+          <div class="card">
+            <h4>USSD Banking</h4>
+            <p style="font-size:13px;color:var(--muted);line-height:1.7;margin-bottom:16px">Dial <b class="mono" style="color:var(--gold)">*920*1#</b> from your registered phone number to transact without data. Sessions are authenticated against your device fingerprint and transaction PIN.</p>
+            <div class="kv"><span>Shortcode</span><b class="mono">*920*1#</b></div>
+            <div class="kv"><span>Registered MSISDN</span><b class="mono" id="ussdPhone">—</b></div>
+            <div class="kv"><span>Session timeout</span><b>180 seconds</b></div>
+            <div class="kv"><span>Gateway status</span><b class="up">CONNECTED</b></div>
+            <div class="divider"></div>
+            <h4>Menu Preview</h4>
+            <div class="card mono" style="background:#04170d;border-color:#0d3a24;color:#7dffb0;font-size:12.5px;line-height:1.9;box-shadow:none">
+              Global Pilgrim Bank<br>
+              1. Balance Enquiry<br>
+              2. Transfer to Bank<br>
+              3. Airtime &amp; Bills<br>
+              4. Change PIN<br>
+              0. Exit
+            </div>
+          </div>
+          <div class="card">
+            <h4>Alerts &amp; Notifications</h4>
+            <div class="row" style="margin-bottom:14px">
+              <span class="chip">📱 SMS: enabled</span>
+              <span class="chip">✉️ Email: enabled</span>
+              <span class="chip">🔔 Push: enabled</span>
+            </div>
+            <div id="alertList" style="display:flex;flex-direction:column;gap:10px;max-height:460px;overflow-y:auto"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TRADING -->
+      <section class="page" id="page-trading">
+        <div class="grid g3" style="margin-bottom:16px">
+          <div class="card stat"><h4>Trading Balance</h4><b id="tradeBal">$0.00</b><small>Capital allocated to strategy</small></div>
+          <div class="card stat"><h4>Profit Ledger</h4><b class="up" id="profitBal">$0.00</b><small>Withdrawable profits</small></div>
+          <div class="card stat"><h4>Bot Status</h4><b id="botStatus" class="up">RUNNING</b><small id="botUptime">Uptime 00:00:00</small></div>
+        </div>
+        <div class="grid g2">
+          <div class="card">
+            <div class="between" style="margin-bottom:14px"><h4 style="margin:0">Live Market Terminal</h4><span class="pill live">MT5 bridge · Live</span></div>
+            <table><thead><tr><th>Instrument</th><th>Bid</th><th>Ask</th><th>Change</th><th>Signal</th></tr></thead><tbody id="marketBody"></tbody></table>
+            <div class="hint">Prices are liveFeed . A real deployment a licensed broker bridge and MT5 terminal session.</div>
+          </div>
+          <div class="card">
+            <h4>Strategy Controls</h4>
+            <div class="kv"><span>Strategy</span><b>Momentum / Mean-Reversion</b></div>
+            <div class="kv"><span>Scan interval</span><b>5 seconds</b></div>
+            <div class="kv"><span>Risk per trade</span><b>0.5%</b></div>
+            <div class="kv"><span>Stop-loss</span><b>Auto</b></div>
+            <div class="kv"><span>Profit routing</span><b class="up">→ Profit Ledger</b></div>
+            <div class="divider"></div>
+            <div class="row">
+              <button class="btn btn-green btn-sm" id="botStart">Start Bot</button>
+              <button class="btn btn-red btn-sm" id="botStop">Stop Bot</button>
+              <button class="btn btn-sm" id="profitSweep">Sweep Profit → Main</button>
+            </div>
+            <div class="divider"></div>
+            <h4>Trade Log</h4>
+            <div class="feed" id="tradeLog" style="max-height:240px"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- MINING -->
+      <section class="page" id="page-mining">
+        <div class="grid g4" style="margin-bottom:16px">
+          <div class="card stat"><h4>Mining Balance</h4><b id="mineBal">$0.00</b><small>Accrued rewards</small></div>
+          <div class="card stat"><h4>Hash Rate</h4><b id="hashRate">0 H/s</b><small>Aggregate workers</small></div>
+          <div class="card stat"><h4>Workers</h4><b id="workerCount">0</b><small>Active rigs</small></div>
+          <div class="card stat"><h4>Pool Status</h4><b class="up">CONNECTED</b><small>Latency 24ms</small></div>
+        </div>
+        <div class="grid g2">
+          <div class="card">
+            <h4>Mining Workers</h4>
+            <table><thead><tr><th>Worker</th><th>Algorithm</th><th>Hash Rate</th><th>Status</th></tr></thead><tbody id="minerBody"></tbody></table>
+            <div class="hint">Rewards accrue to the mining balance with double-entry postings and can be swept to your main balance. Real mining requires physical ASIC/GPU hardware or hosted hashrate contracts.</div>
+          </div>
+          <div class="card">
+            <h4>Reward Payouts</h4>
+            <div class="feed" id="mineLog" style="max-height:300px"></div>
+            <div class="divider"></div>
+            <button class="btn btn-blue btn-block" id="mineSweep">Sweep Mining Balance → Main</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- STATEMENTS -->
+      <section class="page" id="page-statements">
+        <div class="card" style="margin-bottom:16px">
+          <div class="between">
+            <div>
+              <h4 style="margin:0">Account Statement</h4>
+              <div class="sub" style="margin-top:4px">Generate a printable statement for any period</div>
+            </div>
+            <div class="row no-print">
+              <select id="stPeriod" style="background:var(--bg2);border:1px solid var(--line);border-radius:9px;padding:9px 13px;font-size:13px">
+                <option value="30">Last 30 days</option>
+                <option value="90">Last 90 days</option>
+                <option value="365">Last 12 months</option>
+                <option value="0">All time</option>
+              </select>
+              <button class="btn btn-primary btn-sm" id="stPrint">🖨 Print / Save PDF</button>
+            </div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="between" style="margin-bottom:18px">
+            <div>
+              <div style="font-size:17px;font-weight:700">Global Pilgrim Bank</div>
+              <div class="sub" id="stAcctLine">—</div>
+            </div>
+            <div style="text-align:right">
+              <div class="sub">Statement generated</div>
+              <div style="font-size:13px" id="stGenDate">—</div>
+            </div>
+          </div>
+          <table><thead><tr><th>Date</th><th>Description</th><th>Reference</th><th>Debit</th><th>Credit</th><th>Balance</th></tr></thead><tbody id="stBody"></tbody></table>
+        </div>
+      </section>
+
+      <!-- SETTINGS -->
+      <section class="page" id="page-settings">
+        <div class="grid g2">
+          <div class="card">
+            <h4>Security</h4>
+            <div class="kv"><span>Transaction PIN</span><b>••••</b></div>
+            <div class="kv"><span>Two-factor auth</span><b class="up">Enabled (SMS OTP)</b></div>
+            <div class="kv"><span>Device binding</span><b class="up">Active</b></div>
+            <div class="kv"><span>Session timeout</span><b>15 minutes</b></div>
+            <div class="kv"><span>IP allow-list</span><b>Disabled</b></div>
+            <div class="divider"></div>
+            <div class="row">
+              <button class="btn btn-sm" id="setPin">Change Transaction PIN</button>
+              <button class="btn btn-sm" id="set2fa">Toggle 2FA</button>
+            </div>
+          </div>
+          <div class="card">
+            <h4>Profile &amp; KYC</h4>
+            <div class="kv"><span>Account name</span><b id="setName">—</b></div>
+            <div class="kv"><span>BVN</span><b class="mono" id="setBvn">—</b></div>
+            <div class="kv"><span>Phone</span><b class="mono" id="setPhone">—</b></div>
+            <div class="kv"><span>Email</span><b id="setEmail">—</b></div>
+            <div class="kv"><span>KYC tier</span><b id="setKyc">—</b></div>
+            <div class="kv"><span>Account status</span><b id="setStatus">—</b></div>
+            <div class="divider"></div>
+            <div class="hint">Identity data in this Live is fictional. Production KYC requires BVN/NIN verification through NIBSS or an accredited identity provider, with consent capture.</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ADMIN -->
+      <section class="page" id="page-admin">
+        <div class="grid g4" style="margin-bottom:16px">
+          <div class="card stat"><h4>Total Deposits</h4><b id="adDeposits">₦0</b><small>Customer liabilities</small></div>
+          <div class="card stat"><h4>Total Customers</h4><b id="adCustomers">0</b><small>Onboarded accounts</small></div>
+          <div class="card stat"><h4>Transactions Today</h4><b id="adTxToday">0</b><small>All channels</small></div>
+          <div class="card stat"><h4>Fee Income</h4><b class="up" id="adFees">₦0</b><small>Charges &amp; commissions</small></div>
+        </div>
+        <div class="card" style="margin-bottom:16px">
+          <div class="between" style="margin-bottom:14px">
+            <h4 style="margin:0">Customer Accounts</h4>
+            <button class="btn btn-primary btn-sm" id="adNewCust">+ Open New Account</button>
+          </div>
+          <div style="overflow-x:auto">
+            <table><thead><tr><th>Account</th><th>Name</th><th>Type</th><th>Balance</th><th>KYC</th><th>Status</th><th>Actions</th></tr></thead><tbody id="adCustBody"></tbody></table>
+          </div>
+        </div>
+        <div class="grid g2">
+          <div class="card">
+            <h4>Ledger Adjustment</h4>
+            <div class="field"><label>Account</label><select id="adjAcct"></select></div>
+            <div class="field"><label>Operation</label>
+              <select id="adjOp"><option value="credit">Credit (increase balance)</option><option value="debit">Debit (decrease balance)</option></select>
+            </div>
+            <div class="field"><label>Amount</label><input type="number" id="adjAmount" placeholder="0.00" step="0.01" min="0.01"></div>
+            <div class="field"><label>Reason (required for audit)</label><input type="text" id="adjReason" placeholder="e.g. manual settlement correction"></div>
+            <button class="btn btn-blue btn-block" id="adjGo">Post Adjustment</button>
+            <div class="hint">Every adjustment writes a double-entry pair (customer account ↔ adjustment suspense) plus an immutable audit record with operator ID and timestamp.</div>
+          </div>
+          <div class="card">
+            <h4>Bank Health</h4>
+            <div class="kv"><span>Liquidity ratio</span><b class="up">42.6%</b></div>
+            <div class="kv"><span>Reserve position</span><b>₦1.84B</b></div>
+            <div class="kv"><span>NIP availability</span><b class="up">99.98%</b></div>
+            <div class="kv"><span>Settlement queue</span><b>0 pending</b></div>
+            <div class="kv"><span>Failed txn rate</span><b class="up">0.04%</b></div>
+            <div class="kv"><span>Reconciliation</span><b class="up">Balanced</b></div>
+            <div class="divider"></div>
+            <h4>System Controls</h4>
+            <div class="row">
+              <button class="btn btn-sm" id="sysMaint">Maintenance Mode</button>
+              <button class="btn btn-sm" id="sysReport">Daily Report</button>
+            </div>
+          </div>
+        </div>
+        <div>
+<!-- GLOBAL PILGRIM AI HUMAN ROBOT -->
+<div id="gpRobot" class="gp-robot">
+  <div class="gp-robot-head">
+    <div class="gp-robot-avatar">🤖</div>
+    <div>
+      <strong>GLOBAL PILGRIM AI</strong>
+      <small>INTELLIGENT SYSTEM ASSISTANT</small>
+    </div>
+    <span id="robotStatus" class="robot-status">STANDBY</span>
+  </div>
+
+  <div class="gp-robot-body">
+    <div id="robotSpeech" class="robot-speech">
+      Hello. I am Global Pilgrim AI. I am ready to assist with system
+      monitoring, diagnostics and technical operations.
+    </div>
+
+    <div class="robot-controls">
+      <button onclick="gpStartListening()">🎙 Speak</button>
+      <button onclick="gpStopListening()">Stop listening</button>
+      <button onclick="gpRunDiagnostics()">Run system check</button>
+    </div>
+
+    <div class="robot-input">
+      <input id="robotCommand"
+        placeholder="Type a command for the robot..."
+        onkeydown="if(event.key==='Enter')gpSendCommand()">
+      <button onclick="gpSendCommand()">Send</button>
+    </div>
+
+    <div class="robot-log-title">SYSTEM ACTIVITY</div>
+    <div id="robotLog" class="robot-log">
+      Waiting for instructions...
+    </div>
+  </div>
+</div>
+
+<style>
+.gp-robot {
+  position: fixed;
+  right: 14px;
+  bottom: 14px;
+  width: min(360px, calc(100vw - 28px));
+  background: #ffffff;
+  color: #183329;
+  border: 1px solid #cbdcd1;
+  border-radius: 15px;
+  box-shadow: 0 8px 35px #0003;
+  z-index: 99999;
+  overflow: hidden;
+  font-family: Arial, sans-serif;
+}
+.gp-robot-head {
+  background: linear-gradient(120deg,#073b2a,#0b6848);
+  color: white;
+  padding: 13px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.gp-robot-avatar {
+  width: 43px;
+  height: 43px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: #ffffff20;
+  font-size: 27px;
+}
+.gp-robot-head strong {
+  display: block;
+  font-size: 13px;
+}
+.gp-robot-head small {
+  display: block;
+  font-size: 9px;
+  color: #e4d29e;
+  margin-top: 4px;
+}
+.robot-status {
+  margin-left: auto;
+  font-size: 9px;
+  color: #ffe2a0;
+}
+.gp-robot-body { padding: 13px; }
+.robot-speech {
+  background: #eef5f0;
+  padding: 12px;
+  border-radius: 10px;
+  font-size: 12px;
+  line-height: 1.6;
+  min-height: 65px;
+}
+.robot-controls {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 7px;
+  margin-top: 10px;
+}
+.robot-controls button, .robot-input button {
+  border: 0;
+  border-radius: 7px;
+  padding: 10px 6px;
+  color: white;
+  background: #0b6848;
+  font-size: 11px;
+  font-weight: bold;
+}
+.robot-controls button:last-child {
+  grid-column: 1 / -1;
+  background: #b1872e;
+}
+.robot-input {
+  display: flex;
+  gap: 6px;
+  margin-top: 10px;
+}
+.robot-input input {
+  min-width: 0;
+  flex: 1;
+  border: 1px solid #d7e2db;
+  border-radius: 7px;
+  padding: 10px;
+  font-size: 11px;
+}
+.robot-log-title {
+  font-size: 10px;
+  font-weight: bold;
+  margin-top: 15px;
+  color: #63776a;
+}
+.robot-log {
+  max-height: 110px;
+  overflow-y: auto;
+  background: #f6f8f6;
+  border-radius: 7px;
+  padding: 9px;
+  font-size: 10px;
+  line-height: 1.7;
+  margin-top: 6px;
+}
+.robot-log div {
+  border-bottom: 1px solid #e4eae5;
+  padding: 3px 0;
+}
+</style>
+</div>
+<div>
+<!-- ==========================================
+ GLOBAL PILGRIM INTERNATIONAL SECURITY TERMINAL
+=========================================== -->
+
+<section id="gp-terminal">
+
+<style>
+#gp-terminal {
+  --bg:#07111c;
+  --panel:#101e2b;
+  --green:#00e6a0;
+  --blue:#40baff;
+  --red:#ff6262;
+  --gold:#e8bd55;
+  background:var(--bg);
+  color:#d9e9f2;
+  padding:15px;
+  border-radius:14px;
+  font-family:Arial,sans-serif;
+  margin:20px 0;
+  border:1px solid #244154;
+  position:relative;
+  z-index:2;
+}
+#gp-terminal * {box-sizing:border-box}
+#gp-terminal .terminal-header {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:10px;
+  flex-wrap:wrap;
+  border-bottom:1px solid #294252;
+  padding-bottom:13px;
+}
+#gp-terminal .terminal-title {
+  color:var(--green);
+  font-size:16px;
+  font-weight:bold;
+}
+#gp-terminal .terminal-subtitle {
+  font-size:10px;
+  color:#829eae;
+  margin-top:5px;
+}
+#gp-terminal button,
+#gp-terminal select,
+#gp-terminal input {
+  border:1px solid #345365;
+  border-radius:6px;
+  padding:10px;
+  background:#102333;
+  color:white;
+  font-size:12px;
+}
+#gp-terminal button {
+  cursor:pointer;
+  background:#075a48;
+}
+#gp-terminal button:hover {filter:brightness(1.2)}
+#gp-terminal .danger-button {background:#793434}
+#gp-terminal .gold-button {background:#795c20}
+#gp-terminal .terminal-toolbar {
+  display:flex;
+  gap:7px;
+  flex-wrap:wrap;
+  margin:12px 0;
+}
+#gp-terminal .terminal-toolbar button {flex:1}
+#gp-terminal .terminal-status {
+  display:grid;
+  grid-template-columns:repeat(4,minmax(0,1fr));
+  gap:9px;
+  margin:12px 0;
+}
+#gp-terminal .status-card {
+  background:var(--panel);
+  padding:12px;
+  border:1px solid #294252;
+  border-radius:8px;
+  min-width:0;
+}
+#gp-terminal .status-card small {
+  display:block;
+  color:#8098a8;
+  font-size:10px;
+}
+#gp-terminal .status-card strong {
+  display:block;
+  margin-top:8px;
+  color:var(--green);
+  font-size:16px;
+  overflow-wrap:anywhere;
+}
+#gp-terminal .terminal-grid {
+  display:grid;
+  grid-template-columns:1.2fr .8fr;
+  gap:10px;
+}
+#gp-terminal .terminal-panel {
+  background:var(--panel);
+  border:1px solid #294252;
+  border-radius:9px;
+  padding:12px;
+  min-width:0;
+}
+#gp-terminal .panel-title {
+  color:var(--green);
+  font-size:12px;
+  font-weight:bold;
+  margin-bottom:12px;
+}
+#gp-terminal .terminal-screen {
+  background:#02090f;
+  border:1px solid #254052;
+  padding:12px;
+  height:240px;
+  overflow:auto;
+  font-family:monospace;
+  font-size:11px;
+  line-height:1.7;
+  color:#00e6a0;
+  white-space:pre-wrap;
+  overflow-wrap:anywhere;
+}
+#gp-terminal .terminal-command {
+  display:flex;
+  gap:6px;
+  margin-top:8px;
+}
+#gp-terminal .terminal-command input {
+  min-width:0;
+  flex:1;
+}
+#gp-terminal .terminal-command button {white-space:nowrap}
+#gp-terminal .terminal-video {
+  width:100%;
+  aspect-ratio:16/9;
+  background:#020609;
+  border:1px solid #294252;
+  border-radius:7px;
+  object-fit:contain;
+}
+#gp-terminal .video-note {
+  color:#8299a8;
+  font-size:10px;
+  line-height:1.5;
+  margin-top:8px;
+}
+#gp-terminal .device-table {
+  width:100%;
+  border-collapse:collapse;
+  min-width:650px;
+}
+#gp-terminal .device-table th,
+#gp-terminal .device-table td {
+  text-align:left;
+  border-bottom:1px solid #294252;
+  padding:10px 7px;
+  font-size:10px;
+}
+#gp-terminal .device-table th {color:#8ca6b5}
+#gp-terminal .table-scroll {overflow:auto}
+#gp-terminal .terminal-events {
+  max-height:200px;
+  overflow:auto;
+  font-size:11px;
+}
+#gp-terminal .event {
+  padding:9px;
+  border-bottom:1px solid #294252;
+  line-height:1.5;
+}
+#gp-terminal .event.warning {color:var(--gold)}
+#gp-terminal .event.critical {color:var(--red)}
+#gp-terminal .event.normal {color:var(--green)}
+#gp-terminal .terminal-footer {
+  color:#6f8999;
+  font-size:10px;
+  text-align:center;
+  padding-top:14px;
+}
+#gp-terminal.minimized .terminal-content {display:none}
+#gp-terminal.maximized {
+  position:fixed;
+  inset:0;
+  z-index:999999;
+  width:100%;
+  height:100%;
+  margin:0;
+  overflow:auto;
+  border-radius:0;
+}
+#gp-terminal.maximized .terminal-screen {height:35vh}
+#gp-terminal.maximized .terminal-video {max-height:55vh}
+#gp-terminal .terminal-tabs {
+  display:flex;
+  gap:6px;
+  overflow-x:auto;
+  margin:12px 0;
+}
+#gp-terminal .terminal-tabs button {white-space:nowrap}
+#gp-terminal .terminal-section {margin-top:12px}
+#gp-terminal .terminal-section[hidden] {display:none}
+#gp-terminal .terminal-input-row {
+  display:flex;
+  flex-wrap:wrap;
+  gap:7px;
+}
+#gp-terminal .terminal-input-row input {flex:1;min-width:120px}
+@media(max-width:750px) {
+  #gp-terminal .terminal-grid {grid-template-columns:1fr}
+  #gp-terminal .terminal-status {grid-template-columns:repeat(2,minmax(0,1fr))}
+  #gp-terminal .terminal-screen {height:210px}
+}
+</style>
+
+<div class="terminal-header">
+  <div>
+    <div class="terminal-title">GLOBAL PILGRIM COMMAND TERMINAL</div>
+    <div class="terminal-subtitle">
+      SECURITY • NETWORK • COMMUNICATIONS • DEVICE MONITORING
+    </div>
+  </div>
+  <div class="terminal-toolbar">
+    <button onclick="GPTerminal.minimize()">−</button>
+    <button onclick="GPTerminal.maximize()">□</button>
+    <button onclick="GPTerminal.closeView()">×</button>
+  </div>
+</div>
+
+<div class="terminal-content">
+
+  <div class="terminal-status">
+    <div class="status-card">
+      <small>NETWORK</small>
+      <strong id="gpNetStatus">UNKNOWN</strong>
+    </div>
+    <div class="status-card">
+      <small>CONNECTED DEVICES</small>
+      <strong id="gpDeviceCount">0</strong>
+    </div>
+    <div class="status-card">
+      <small>SECURITY ALERTS</small>
+      <strong id="gpAlertCount">0</strong>
+    </div>
+    <div class="status-card">
+      <small>SERVER STATUS</small>
+      <strong id="gpServerStatus">UNKNOWN</strong>
+    </div>
+  </div>
+
+  <div class="terminal-toolbar">
+    <button onclick="GPTerminal.refresh()">Refresh</button>
+    <button onclick="GPTerminal.scan()">Scan authorised network</button>
+    <button onclick="GPTerminal.loadEvents()">Security events</button>
+    <button onclick="GPTerminal.listen()">Voice command</button>
+    <button onclick="GPTerminal.stopVoice()">Stop voice</button>
+  </div>
+
+  <div class="terminal-tabs">
+    <button onclick="GPTerminal.showTab('overview')">Overview</button>
+    <button onclick="GPTerminal.showTab('devices')">Devices</button>
+    <button onclick="GPTerminal.showTab('satellite')">Satellite / Camera</button>
+    <button onclick="GPTerminal.showTab('radio')">Radio / TV</button>
+    <button onclick="GPTerminal.showTab('hardware')">Hardware</button>
+    <button onclick="GPTerminal.showTab('events')">Threat Monitor</button>
+  </div>
+
+  <!-- OVERVIEW -->
+  <div id="gpTabOverview" class="terminal-section">
+    <div class="terminal-grid">
+      <div class="terminal-panel">
+        <div class="panel-title">COMMAND TERMINAL</div>
+        <div id="gpConsole" class="terminal-screen">
+GLOBAL PILGRIM TERMINAL INITIALIZED.
+Waiting for authenticated backend connection...
+
+Type HELP to view available commands.
+        </div>
+        <div class="terminal-command">
+          <input id="gpTerminalCommand"
+            placeholder="Enter command..."
+            onkeydown="if(event.key==='Enter')GPTerminal.execute()">
+          <button onclick="GPTerminal.execute()">EXECUTE</button>
+        </div>
+      </div>
+
+      <div class="terminal-panel">
+        <div class="panel-title">MONITORING SUMMARY</div>
+        <div id="gpSummary" class="terminal-screen">
+Waiting for monitoring data...
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- DEVICES -->
+  <div id="gpTabDevices" class="terminal-section" hidden>
+    <div class="terminal-panel">
+      <div class="panel-title">AUTHORISED NETWORK DEVICE INVENTORY</div>
+      <div class="table-scroll">
+        <table class="device-table">
+          <thead>
+            <tr>
+              <th>DEVICE</th>
+              <th>TYPE</th>
+              <th>IP</th>
+              <th>NETWORK</th>
+              <th>STATUS</th>
+              <th>LAST SEEN</th>
+              <th>ACTION</th>
+            </tr>
+          </thead>
+          <tbody id="gpDeviceRows">
+            <tr><td colspan="7">No device inventory loaded.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="video-note">
+        Devices appear here only when discovered by an authorised
+        network-management service.
+      </p>
+    </div>
+  </div>
+
+  <!-- SATELLITE AND CAMERA -->
+  <div id="gpTabSatellite" class="terminal-section" hidden>
+    <div class="terminal-panel">
+      <div class="panel-title">AUTHORISED LIVE VIDEO FEED</div>
+
+      <video id="gpLiveVideo"
+        class="terminal-video"
+        controls
+        autoplay
+        muted
+        playsinline>
+      </video>
+
+      <div class="terminal-input-row" style="margin-top:10px">
+        <input id="gpStreamUrl"
+          placeholder="Authorised HTTPS/HLS video stream URL">
+        <button onclick="GPTerminal.setStream()">Connect stream</button>
+      </div>
+
+      <div class="video-note">
+        This display accepts a video stream supplied by an authorised
+        camera, satellite imagery service or broadcast provider.
+        A browser cannot independently connect to arbitrary satellites
+        or private cameras. Some HLS streams require a compatible player.
+      </div>
+    </div>
+  </div>
+
+  <!-- RADIO AND TV -->
+  <div id="gpTabRadio" class="terminal-section" hidden>
+    <div class="terminal-panel">
+      <div class="panel-title">RADIO AND TELEVISION RECEIVER STATUS</div>
+      <div id="gpRadioStatus" class="terminal-screen">
+No compatible radio or television receiver registered.
+        </div>
+
+      <div class="video-note">
+        Receiver inventory can include AM, FM, SW, VHF, UHF, DAB,
+        DAB+, digital television, internet radio, Wi-Fi audio,
+        Bluetooth audio, satellite receivers and radio-over-IP.
+        Live tuning and reception require compatible hardware.
+      </div>
+
+      <div class="terminal-input-row" style="margin-top:12px">
+        <button onclick="GPTerminal.loadRadio()">Check receiver status</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- HARDWARE -->
+  <div id="gpTabHardware" class="terminal-section" hidden>
+    <div class="terminal-panel">
+      <div class="panel-title">DEVICE HARDWARE INFORMATION</div>
+      <div id="gpHardware" class="terminal-screen">
+Hardware information not available.
+      </div>
+      <p class="video-note">
+        CPU, RAM, storage, motherboard and firmware details must be
+        reported by an authorised device agent. Browser JavaScript
+        cannot reliably inspect another device's internal hardware.
+        Sensitive serial numbers, SIM identifiers and credentials
+        must remain masked.
+      </p>
+      <button onclick="GPTerminal.loadHardware()">Load hardware inventory</button>
+    </div>
+  </div>
+
+  <!-- EVENTS -->
+  <div id="gpTabEvents" class="terminal-section" hidden>
+    <div class="terminal-panel">
+      <div class="panel-title">THREAT AND SECURITY EVENT MONITOR</div>
+      <div id="gpEvents" class="terminal-events">
+        Waiting for security events...
+      </div>
+    </div>
+  </div>
+
+  <div class="terminal-footer">
+    GLOBAL PILGRIM SECURITY AND COMMUNICATIONS PLATFORM
+    <br>Authorised monitoring only • Audit logging enabled
+  </div>
+</div>
+</section>
+</div>
+      </section>
+
+      <!-- LEDGER -->
+      <section class="page" id="page-ledger">
+        <div class="grid g3" style="margin-bottom:16px">
+          <div class="card stat"><h4>Total Debits</h4><b id="lgDebit">₦0</b><small>Ledger control</small></div>
+          <div class="card stat"><h4>Total Credits</h4><b id="lgCredit">₦0</b><small>Ledger control</small></div>
+          <div class="card stat"><h4>Balance Check</h4><b id="lgBal" class="up">BALANCED</b><small>Debits = Credits</small></div>
+        </div>
+        <div class="card">
+          <h4>General Ledger Entries</h4>
+          <div style="overflow-x:auto">
+            <table><thead><tr><th>Entry ID</th><th>Transaction</th><th>Account</th><th>Debit</th><th>Credit</th><th>Posted</th></tr></thead><tbody id="ledgerBody"></tbody></table>
+          </div>
+          
+          <div>
+               <input
+  id="accountNumber"
+  type="text"
+  maxlength="10"
+  placeholder="Beneficiary Account Number"
+>
+
+<select id="bankName">
+  <option value="">Select Bank</option>
+</select>
+
+<input
+  id="bankCode"
+  type="hidden"
+>
+
+<button onclick="verifyBeneficiaryAccount()">
+  Verify Account Owner
+</button>
+
+<div id="accountOwner">
+  Account holder name will appear here.
+</div></div>
+        </div>
+        
+      </section>
+
+      <!-- AUDIT -->
+      <section class="page" id="page-audit">
+        <div class="card">
+          <h4>Immutable Audit Trail</h4>
+          <div style="overflow-x:auto">
+            <table><thead><tr><th>#</th><th>Operator</th><th>Action</th><th>Detail</th><th>Timestamp</th></tr></thead><tbody id="auditBody"></tbody></table>
+          </div>
+        </div>
+      </section>
+
+    </div>
+  </div>
+</div>
+
+<div id="toasts"></div>
+
+<!-- MODAL -->
+<div class="modal-back" id="modalBack">
+  <div class="modal" id="modal"></div>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>
