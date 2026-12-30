@@ -48,6 +48,9 @@
         <button class="active" data-mode="customer">Customer</button>
         <button data-mode="admin">Administrator</button>
       </div>
+      <button class="active" data-mode="customer">Customer</button>
+        <button data-mode="admin">Compound</button>
+    </div>
 
       <form id="loginForm" autocomplete="off">
         <div class="field" id="acctField">
@@ -84,6 +87,7 @@
     <button class="nav-item" data-page="transactions"><span class="ic">≡</span> Transactions</button>
     <button class="nav-item" data-page="wallets"><span class="ic">◎</span> Wallets &amp; Crypto</button>
     <button class="nav-item" data-page="exchange"><span class="ic">₦</span> Currency Exchange</button>
+        <button class="nav-item active" data-page="compound"><span class="ic">🏚️</span> Compound</button>
 
     <div class="nav-label">Channels</div>
     <button class="nav-item" data-page="cards"><span class="ic">▭</span> Cards &amp; ATM</button>
@@ -538,6 +542,684 @@
           </div>
         </div>
       </section>
+
+      <!-- COMPOUND -->
+      <!DOCTYPE html>
+<
+
+
+
+<!-- Scoped Universal Payment Gateway Styles -->
+<style>
+#gp-gateway * {
+  box-sizing: border-box;
+}
+#gp-gateway {
+  font-family: 'Inter', Arial, sans-serif;
+  background: #051426;
+  color: #ffffff;
+}
+#gp-gateway .container {
+  max-width: 480px;
+  margin: 35px auto;
+  padding: 25px;
+}
+#gp-gateway .card {
+  background: #10243d;
+  padding: 25px;
+  border-radius: 18px;
+  border: 1px solid #294665;
+}
+#gp-gateway .logo {
+  text-align: center;
+  font-size: 25px;
+  font-weight: bold;
+  color: #e4c46b;
+}
+#gp-gateway .subtitle {
+  text-align: center;
+  color: #b6c7d9;
+  margin-bottom: 25px;
+}
+#gp-gateway label {
+  display: block;
+  margin: 16px 0 7px;
+}
+#gp-gateway input,
+#gp-gateway select {
+  width: 100%;
+  padding: 14px;
+  border-radius: 8px;
+  border: 1px solid #48617d;
+  background: #051426;
+  color: #ffffff;
+  font-size: 16px;
+}
+#gp-gateway button {
+  width: 100%;
+  padding: 14px;
+  border: 0;
+  border-radius: 9px;
+  margin-top: 15px;
+  background: #d6b65f;
+  color: #101b2a;
+  font-weight: bold;
+  font-size: 16px;
+  cursor: pointer;
+}
+#gp-gateway button:hover {
+  filter: brightness(1.06);
+}
+#gp-gateway #status {
+  margin-top: 20px;
+  padding: 13px;
+  background: #051426;
+  border-radius: 8px;
+  overflow-wrap: anywhere;
+}
+#gp-gateway #paymentMethods {
+  margin-top: 20px;
+}
+#gp-gateway .footer {
+  text-align: center;
+  font-size: 12px;
+  color: #9eb0c5;
+  margin-top: 20px;
+}
+</style>
+
+  <div class="container">
+    <div class="card">
+
+      <div class="logo">GLOBAL PILGRIM</div>
+      <div class="subtitle">Universal Payment Gateway</div>
+
+      <h3>Deposit Funds</h3>
+
+      <label for="accountNumber">Customer Account Number</label>
+      <input
+        id="accountNumber"
+        type="text"
+        inputmode="numeric"
+        pattern="[0-9]{10}"
+        maxlength="10"
+        autocomplete="off"
+        placeholder="Enter your 10-digit account number"
+      >
+
+      <label for="amount">Payment Amount</label>
+      <input
+        id="amount"
+        type="number"
+        inputmode="decimal"
+        min="1"
+        step="0.01"
+        placeholder="Enter amount"
+      >
+
+      <label for="currency">Select Account Currency</label>
+      <select id="currency" name="currency">
+        <option value="NGN">NGN - Nigerian Naira</option>
+        <option value="USD">USD - US Dollar</option>
+        <option value="GBP">GBP - Pound Sterling</option>
+        <option value="EUR">EUR - Euro</option>
+        <option value="GHS">GHS - Ghanaian Cedi</option>
+        <option value="KES">KES - Kenyan Shilling</option>
+        <option value="ZAR">ZAR - South African Rand</option>
+        <option value="XOF">XOF - West African CFA Franc</option>
+        <option value="XAF">XAF - Central African CFA Franc</option>
+        <option value="EGP">EGP - Egyptian Pound</option>
+        <option value="MAD">MAD - Moroccan Dirham</option>
+        <option value="UGX">UGX - Ugandan Shilling</option>
+        <option value="TZS">TZS - Tanzanian Shilling</option>
+        <option value="RWF">RWF - Rwandan Franc</option>
+        <option value="INR">INR - Indian Rupee</option>
+        <option value="CNY">CNY - Chinese Yuan</option>
+        <option value="JPY">JPY - Japanese Yen</option>
+        <option value="KRW">KRW - South Korean Won</option>
+        <option value="SGD">SGD - Singapore Dollar</option>
+        <option value="HKD">HKD - Hong Kong Dollar</option>
+        <option value="AUD">AUD - Australian Dollar</option>
+        <option value="NZD">NZD - New Zealand Dollar</option>
+        <option value="CAD">CAD - Canadian Dollar</option>
+        <option value="CHF">CHF - Swiss Franc</option>
+        <option value="SEK">SEK - Swedish Krona</option>
+        <option value="NOK">NOK - Norwegian Krone</option>
+        <option value="DKK">DKK - Danish Krone</option>
+        <option value="PLN">PLN - Polish Zloty</option>
+        <option value="TRY">TRY - Turkish Lira</option>
+        <option value="AED">AED - UAE Dirham</option>
+        <option value="SAR">SAR - Saudi Riyal</option>
+        <option value="QAR">QAR - Qatari Riyal</option>
+        <option value="KWD">KWD - Kuwaiti Dinar</option>
+        <option value="BHD">BHD - Bahraini Dinar</option>
+        <option value="OMR">OMR - Omani Rial</option>
+        <option value="ILS">ILS - Israeli New Shekel</option>
+        <option value="BRL">BRL - Brazilian Real</option>
+        <option value="MXN">MXN - Mexican Peso</option>
+        <option value="ARS">ARS - Argentine Peso</option>
+        <option value="CLP">CLP - Chilean Peso</option>
+        <option value="COP">COP - Colombian Peso</option>
+        <option value="PHP">PHP - Philippine Peso</option>
+        <option value="THB">THB - Thai Baht</option>
+        <option value="IDR">IDR - Indonesian Rupiah</option>
+        <option value="MYR">MYR - Malaysian Ringgit</option>
+        <option value="VND">VND - Vietnamese Dong</option>
+        <option value="PKR">PKR - Pakistani Rupee</option>
+        <option value="BDT">BDT - Bangladeshi Taka</option>
+        <option value="LKR">LKR - Sri Lankan Rupee</option>
+        <option value="NPR">NPR - Nepalese Rupee</option>
+        <option value="UAH">UAH - Ukrainian Hryvnia</option>
+        <option value="RUB">RUB - Russian Ruble</option>
+      </select>
+
+      <label for="description">Payment Description</label>
+      <input
+        id="description"
+        type="text"
+        maxlength="120"
+        value="Global Pilgrim Account Deposit"
+      >
+
+      <button type="button" id="startPayment" onclick="startPayment()">
+        Continue to Payment
+      </button>
+
+      <div id="paymentMethods"></div>
+
+      <div id="status" role="status" aria-live="polite">
+        Waiting for payment...
+      </div>
+
+    </div>
+
+    <div class="footer">
+      Global Pilgrim Bank | Global Pilgrim Market |
+      Global Pilgrim Trade<br>
+      Secure Payment Gateway
+    </div>
+  </div>
+
+  <script>
+    const GP = Object.freeze({
+      name: "Global Pilgrim Payment Gateway",
+      merchant: "Global Pilgrim",
+      environment: "TEST",
+
+      endpoints: {
+        create: "/api/gppg/payments/create",
+        googlePay: "/api/gppg/payments/googlepay",
+        status: "/api/gppg/payments/status/"
+      }
+    });
+
+    let paymentsClient = null;
+    let currentOrder = null;
+
+    function status(message) {
+      const el = document.getElementById("status");
+      if (el) el.textContent = message;
+    }
+
+    function getGooglePayClient() {
+      if (!window.google?.payments?.api) {
+        throw new Error("Google Pay SDK is not loaded yet.");
+      }
+      if (!paymentsClient) {
+        paymentsClient = new google.payments.api.PaymentsClient({
+          environment: GP.environment
+        });
+      }
+      return paymentsClient;
+    }
+
+    const baseRequest = {
+      apiVersion: 2,
+      apiVersionMinor: 0
+    };
+
+    // Replace these with values supplied by
+    // your actual Google Pay payment processor.
+    const tokenizationSpecification = {
+      type: "PAYMENT_GATEWAY",
+      parameters: {
+        gateway: "YOUR_APPROVED_GATEWAY_NAME",
+        gatewayMerchantId: "YOUR_REAL_GATEWAY_MERCHANT_ID"
+      }
+    };
+
+    const baseCardPaymentMethod = {
+      type: "CARD",
+      parameters: {
+        allowedAuthMethods: [
+          "PAN_ONLY",
+          "CRYPTOGRAM_3DS"
+        ],
+        allowedCardNetworks: [
+          "VISA",
+          "MASTERCARD"
+        ]
+      }
+    };
+
+
+const cardPaymentMethod = {
+  ...baseCardPaymentMethod,
+  tokenizationSpecification
+};
+
+function initializeGooglePay() {
+  if (!window.google?.payments?.api) return;
+
+  getGooglePayClient()
+    .isReadyToPay({
+      ...baseRequest,
+      allowedPaymentMethods: [
+        baseCardPaymentMethod
+      ]
+    })
+    .then(result => {
+      if (result.result) {
+        const button = getGooglePayClient()
+          .createButton({
+            onClick: payWithGoogle
+          });
+
+        document.getElementById(
+          "paymentMethods"
+        ).appendChild(button);
+      }
+    })
+    .catch(error => {
+      console.error(error);
+    });
+}
+
+window.onGooglePayLoaded = initializeGooglePay;
+
+// Create an order on the secure server first.
+async function startPayment() {
+  const accountNumber =
+    document.getElementById("accountNumber").value.trim();
+
+  const amount =
+    Number(document.getElementById("amount").value);
+
+  const currency =
+    document.getElementById("currency").value;
+
+  const description =
+    document.getElementById("description").value;
+
+  if (!accountNumber || !/^\d{10}$/.test(accountNumber)) {
+    status("Enter a valid 10-digit account number.");
+    return;
+  }
+
+  if (!Number.isFinite(amount) || amount <= 0) {
+    status("Enter a valid payment amount.");
+    return;
+  }
+
+  status("Creating secure payment order...");
+
+  try {
+    const response = await fetch(GP.endpoints.create, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({
+        accountNumber,
+        amount,
+        currency,
+        description,
+        product: "GLOBAL_PILGRIM"
+      })
+    });
+
+    const order = await response.json();
+
+    if (!response.ok || !order.success) {
+      throw new Error(order.error || "Order creation failed.");
+    }
+
+    currentOrder = order;
+
+    status(
+      "Payment reference: " + order.reference +
+      ". Select your payment method."
+    );
+
+  } catch (error) {
+    status(error.message);
+  }
+}
+
+async function payWithGoogle() {
+  if (!currentOrder) {
+    status("Create a payment order first.");
+    return;
+  }
+
+  try {
+    const request = {
+      ...baseRequest,
+      allowedPaymentMethods: [
+        cardPaymentMethod
+      ],
+      transactionInfo: {
+        totalPriceStatus: "FINAL",
+        totalPrice: Number(currentOrder.amount).toFixed(2),
+        currencyCode: currentOrder.currency,
+        countryCode: currentOrder.countryCode
+      },
+      merchantInfo: {
+        merchantName: "Global Pilgrim"
+      }
+    };
+
+    status("Opening Google Pay...");
+
+    const paymentData =
+      await getGooglePayClient().loadPaymentData(request);
+
+    const token =
+      paymentData.paymentMethodData
+        .tokenizationData.token;
+
+    status("Submitting payment securely...");
+
+    const response = await fetch(
+      GP.endpoints.googlePay,
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+          reference: currentOrder.reference,
+          token
+        })
+      }
+    );
+
+    const result = await response.json();
+
+    if (!response.ok || !result.success) {
+      throw new Error(
+        result.error || "Payment processing failed."
+      );
+    }
+
+    status(
+      "Payment submitted. Waiting for settlement verification. " +
+      "Reference: " + currentOrder.reference
+    );
+
+    await checkPaymentStatus(currentOrder.reference);
+
+  } catch (error) {
+    status(
+      "Payment not completed: " + error.message
+    );
+  }
+}
+
+async function checkPaymentStatus(reference) {
+  try {
+    const response = await fetch(
+      GP.endpoints.status +
+      encodeURIComponent(reference)
+    );
+
+    const result = await response.json();
+
+    if (result.status === "PAID") {
+      status(
+        "Payment verified successfully. Reference: " +
+        reference
+      );
+    } else {
+      status(
+        "Payment is " +
+        result.status +
+        ". Your account will only be credited after verification."
+      );
+    }
+  } catch (error) {
+    status(
+      "Unable to check payment status. Keep your reference: " +
+      reference
+    );
+  }
+}
+</script>
+
+</bo
+     
+<!-- ============ APP ============ -->
+<div id="appView">
+  <aside class="sidebar" id="sidebar">
+    <div class="side-brand">
+      <div class="logo">GPB</div>
+      <div><b>Global Pilgrim</b><span>Bank</span></div>
+    </div>
+
+    <div class="nav-label">Banking</div>
+    <button class="nav-item active" data-page="overview"><span class="ic">◈</span> Overview</button>
+    <button class="nav-item" data-page="transfer"><span class="ic">⇄</span> Transfer</button>
+    <button class="nav-item" data-page="transactions"><span class="ic">≡</span> Transactions</button>
+    <button class="nav-item" data-page="wallets"><span class="ic">◎</span> Wallets &amp; Crypto</button>
+    <button class="nav-item" data-page="exchange"><span class="ic">₦</span> Currency Exchange</button>
+
+    <div class="nav-label">Channels</div>
+    <button class="nav-item" data-page="cards"><span class="ic">▭</span> Cards &amp; ATM</button>
+    <button class="nav-item" data-page="ussd"><span class="ic">#</span> USSD &amp; Alerts</button>
+
+    <div class="nav-label">Markets</div>
+    <button class="nav-item" data-page="trading"><span class="ic">▲</span> Trading Terminal</button>
+    <button class="nav-item" data-page="mining"><span class="ic">⛏</span> Mining Terminal</button>
+
+    <div class="nav-label">Account</div>
+    <button class="nav-item" data-page="statements"><span class="ic">▤</span> Statements</button>
+    <button class="nav-item" data-page="settings"><span class="ic">⚙</span> Security</button>
+
+    <div class="nav-label admin-only">Back Office</div>
+    <button class="nav-item admin-only" data-page="admin"><span class="ic">★</span> Admin Dashboard</button>
+    <button class="nav-item admin-only" data-page="ledger"><span class="ic">⚖</span> General Ledger</button>
+    <button class="nav-item admin-only" data-page="audit"><span class="ic">⧉</span> Audit Trail</button>
+
+    <div class="side-foot">
+      <button class="nav-item" id="logoutBtn"><span class="ic">⏻</span> Sign out</button>
+    </div>
+  </aside>
+
+  <div class="main">
+    <div class="topbar">
+      <button class="btn btn-sm no-print" id="menuBtn" style="display:none">☰</button>
+      <div>
+        <h2 id="pageTitle">Overview</h2>
+        <div class="sub" id="pageSub">Your banking at a glance</div>
+      </div>
+      <div class="topbar-right">
+        <span class="pill live" id="netPill">LIVE FEED</span>
+        <span class="pill" id="clockPill">--:--:--</span>
+        <div class="avatar" id="avatar">OA</div>
+      </div>
+    </div>
+
+    <div class="content">
+
+      <!-- OVERVIEW -->
+      <section class="page active" id="page-overview">
+        <div class="grid g2" style="margin-bottom:16px">
+          <div class="card balance-card">
+            <div class="bal-label">Available Balance</div>
+            <div class="bal-amount" id="ovBalance">₦0.00</div>
+            <div class="bal-sub" id="ovAcctName">—</div>
+            <div class="acct-line">
+              <div><span>Account Number</span><b class="mono" id="ovAcctNo">—</b></div>
+              <div><span>Bank</span><b>Global Pilgrim Bank</b></div>
+              <div><span>Type</span><b id="ovAcctType">—</b></div>
+              <div><span>Status</span><b id="ovStatus">—</b></div>
+            </div>
+          </div>
+          <div class="grid" style="grid-template-columns:1fr 1fr;gap:16px">
+            <div class="card stat"><h4>Money In (30d)</h4><b class="up" id="ovIn">₦0</b><small>Credits received</small></div>
+            <div class="card stat"><h4>Money Out (30d)</h4><b class="down" id="ovOut">₦0</b><small>Debits sent</small></div>
+            <div class="card stat"><h4>Transactions</h4><b id="ovCount">0</b><small>All-time records</small></div>
+            <div class="card stat"><h4>Daily Limit Left</h4><b id="ovLimit">₦0</b><small>Resets 00:00 WAT</small></div>
+          </div>
+        </div>
+        
+    <div>
+  <script async src="https://google.com" onload="onGooglePayLoaded()"></script>
+
+  <h3>Add Funds</h3>
+  <input type="number" id="depositAmount" placeholder="Enter amount (e.g., 50.00)" min="1" step="0.01" required />
+  <div id="gpay-container"></div>
+
+  <script>
+    const baseRequest = {
+      apiVersion: 2,
+      apiVersionMinor: 0
+    };
+
+    // Configure your payment processor (e.g., stripe, paystack, adyen)
+    const tokenizationSpecification = {
+      type: 'PAYMENT_GATEWAY',
+      parameters: {
+       'gateway: 'GLOBAL_PILGRIM',
+ gatewayMerchantId: '1000000001',
+  gatewayName: 'GLOBAL PILGRIM PAYMENT GATEWAY',
+  divisions: [
+    'GLOBAL PILGRIM BANK',
+    'GLOBAL PILGRIM MARKET',
+    'GLOBAL PILGRIM TRADE',
+    'PILGRIM COIN'
+  ]
+};
+      }
+    };
+
+    const allowedCardNetworks = ['MASTERCARD', 'VISA'];
+    const allowedCardAuthMethods = ['PAN_ONLY', 'CRYPTOGRAM_3DS'];
+
+    const baseCardPaymentMethod = {
+      type: 'CARD',
+      parameters: {
+        allowedAuthMethods: allowedCardAuthMethods,
+        allowedCardNetworks: allowedCardNetworks
+      }
+    };
+
+    const cardPaymentMethod = Object.assign(
+      { tokenizationSpecification: tokenizationSpecification },
+      baseCardPaymentMethod
+    );
+
+    let paymentsClient = null;
+
+    function getGooglePaymentsClient() {
+      if (paymentsClient === null) {
+        // Change environment to 'PRODUCTION' when going live
+        paymentsClient = new google.payments.api.PaymentsClient({ environment: 'TEST' });
+      }
+      return paymentsClient;
+    }
+
+    function onGooglePayLoaded() {
+      const client = getGooglePaymentsClient();
+      client.isReadyToPay(Object.assign({}, baseRequest, {
+        allowedPaymentMethods: [baseCardPaymentMethod]
+      }))
+      .then(function(response) {
+        if (response.result) {
+          addGooglePayButton();
+        }
+      })
+      .catch(function(err) {
+        console.error('isReadyToPay error:', err);
+      });
+    }
+
+    function addGooglePayButton() {
+      const client = getGooglePaymentsClient();
+      const button = client.createButton({
+        onClick: onGooglePaymentButtonClicked
+      });
+      document.getElementById('gpay-container').appendChild(button);
+    }
+
+    function onGooglePaymentButtonClicked() {
+      const amount = document.getElementById('depositAmount').value;
+      if (!amount || amount <= 0) {
+        alert('Please enter a valid amount.');
+        return;
+      }
+
+      const paymentDataRequest = Object.assign({}, baseRequest, {
+        allowedPaymentMethods: [cardPaymentMethod],
+        transactionInfo: {
+          totalPriceStatus: 'FINAL',
+          totalPrice: parseFloat(amount).toFixed(2),
+          currencyCode: 'USD', // Or 'NGN' depending on your gateway support
+          countryCode: 'US'
+        },
+        merchantInfo: {
+          merchantName: 'Your Business Name'
+        }
+      });
+
+      const client = getGooglePaymentsClient();
+      client.loadPaymentData(paymentDataRequest)
+        .then(function(paymentData) {
+          // Send the encrypted token to your backend server
+          processPaymentOnBackend(paymentData, amount);
+        })
+        .catch(function(err) {
+          console.error('Payment failed or canceled:', err);
+        });
+    }
+
+    function processPaymentOnBackend(paymentData, amount) {
+      const paymentToken = paymentData.paymentMethodData.tokenizationData.token;
+
+      fetch('/api/deposit', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          token: paymentToken,
+          amount: amount
+        })
+      })
+      .then(res => res.json())
+      .then(data => {
+        if (data.success) {
+          alert('Deposit successful! Transaction ID: ' + data.transactionId);
+        } else {
+          alert('Payment failed: ' + data.error);
+        }
+      })
+      .catch(err => console.error('Server error:', err));
+    }
+  </script>
+</div>
+
+        <div class="grid g2">
+          <div class="card">
+            <div class="between" style="margin-bottom:14px">
+              <h4 style="margin:0">Live Transaction Feed</h4>
+              <span class="pill live">streaming</span>
+            </div>
+            <div class="feed" id="liveFeed"></div>
+          </div>
+          <div class="card">
+            <h4>Quick Actions</h4>
+            <div class="grid" style="grid-template-columns:1fr 1fr;gap:10px">
+              <button class="btn" data-goto="transfer">⇄ Send Money</button>
+              <button class="btn" data-goto="wallets">◎ Wallets
 
       <!-- LEDGER -->
       <section class="page" id="page-ledger">
